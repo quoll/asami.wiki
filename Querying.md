@@ -28,7 +28,7 @@ aggregate          := aggregate-operator '(' variable ')'
 aggregate-operator := 'sum' | 'count' | 'avg' | 'max' | 'min' | 'first' | 'last'
 ```
 
-_Note: find-sequence, find-tuple, and find-scalar should all wrap find-element rather than variable. This will be addressed in [Issue #51](https://github.com/threatgrid/asami/issues/51)
+_Note: find-sequence, find-tuple, and find-scalar should all wrap find-element rather than variable. This will be addressed in [Issue #51](https://github.com/threatgrid/asami/issues/51)_
 
 ### Find Description
 The elements in a `:find` clause describe the data to be returned from a query. These elements select the data that is identified in `:where` clause. It is an error for a variable to appear in the `:find` clause if it does not appear in the `:where` clause.
@@ -50,7 +50,7 @@ The results from a query will have different types, depending on the form of the
 ### Aggregate Expressions
 The find clause may also include _aggregate_ expressions. These return the aggregate value like any other variable.
 
-Example:
+**Example:**
 Consider the following set of results from the find clause: `:find ?student ?subject`
 | ?student | ?subject|
 |----------|---------|
@@ -106,7 +106,8 @@ The elements to be bound may be:
 |sequence |`[?a ...]`| The bound value is a sequence of values to be bound to the variable |
 |tuple    |`[?a ?b]` | A bound value is a tuple of values that will be assigned to each of the vars |
 
-For instance:
+**Example:**
+The clause:
 `:in $ ?a [?b ?c] [?d ...]`
 
 Can have parameters passed:
@@ -119,7 +120,7 @@ This will define:
 * The variable `?d` is bound to the series `[1 2 3 4 5]`. Anything connecting to `?d` will be considered against each of these values.
 
 ## With Clause
-This clause starts with the keyword `:with` followed by the variables to be considered during aggregation. If using the map form, then use the key `:in` with the elements in a sequence.
+This clause starts with the keyword `:with` followed by the variables to be considered during aggregation. If using the map form, then use the key `:with` with the elements in a sequence.
 
 ```
 with-clause        := ':with' variable+
@@ -129,7 +130,8 @@ variable           := '?'[A-Za-z0-9-_*]+  (a symbol starting with ?)
 ### With Clause Description
 When aggregate queries are executed on a variable, as much of the query as possible is executed without that variable leading to partial results. The aggregate is then executed for each one of these partial results. If any variables should not appear in the initial step, and should instead be considered in each execution of the aggregate, then they will be listed in the `:with` clause.
 
-For instance, given the following data:
+**Example:**
+Given the following data:
 ```
 {:db/ident "f" :label "female"}
 {:db/ident "m" :label "male"}
@@ -171,4 +173,143 @@ This can be changed to group the children by parent if the `?parent` variable is
 |:------------:|
 |      3       |
 |      2       |
+
+## Where Clause
+This clause starts with the keyword `:where` followed by the constraints of a query. If using the map form, then use the key `:where` with the elements in a sequence.
+
+```
+with-clause        := ':where' (constraint | binding)+
+constraint         := pattern-constraint | or-constraint | and-constraint | not-constraint | filter-constraint
+or-constraint      := '(or' constraint+ ')'
+and-constraint     := '(and' constraint+ ')'
+not-constraint     := '(not' constraint+ ')'
+filter-constraint  := '[(' predicate arg* ')]'
+pattern-constraint := '[' element element element ']'
+binding            := '[(' arg arg+ ')' variable ']'
+element            := variable | scalar-value
+arg                := variable | scalar-value | symbol
+scalar-value       := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
+keyword            := ':' [label '/'] label
+symbol             := [label '/'] label
+label              := [ [a-zA-Z_-.?*!] ] [a-zA-Z0-9_-.?*!]*       (note: not the quote character)
+variable           := '?'[A-Za-z0-9-_*]+                          (a symbol starting with ?)
+```
+
+### Where Clause Description
+Formally speaking, every result of a query is based on setting the variables to those values where the constraints are valid.
+
+In practice, this is done by selecting every set of allowed values, and removing those that are not allowed. Each set of allowed values for the variables is called a _binding_. The different types of constraints provide different mechanisms for selecting these bindings.
+
+#### Pattern Constraint
+These form a pattern which will be matched against the default graph. The graph is made up of tuples which describe an "edge" as a connection between two nodes:
+_node_ _edge-label_ _node_
+
+Pattern constraints have 3 elements which are either scalar values or variables. The constraint will match to every tuple in the graph that has the same scalar values in the same positions. The result is the variables being bound to the values in the other positions for each matching tuple.
+
+**Example:**
+A graph has the following tuples:
+```
+[:pete :type :person]
+[:pete :name "Peter"]
+[:anne :type :person]
+[:anne :name "Anne"]
+[:ziggy :type :cat]
+[:ziggy :name "Ziggy"]
+```
+The pattern:
+
+`[?p :type :person]`
+
+Will match 2 tuples:
+```
+[:pete :type :person]
+[:anne :type :person]
+```
+The result is that `?p` gets 2 bindings of:
+
+`[[?p = :pete] [?p = :anne]]`
+
+The pattern:
+
+`[?p :name ?name]`
+
+Matches 3 tuples:
+```
+[:pete :name "Peter"]
+[:anne :name "Anne"]
+[:ziggy :name "Ziggy"]
+```
+The result is that `?p` and `?name` both get bindings:
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"] [?p = :ziggy, ?name = "Ziggy"]]`
+
+Notice how these bindings appear in pairs. When `?p` is `:anne`, then `?name` is `"Anne"`. When `?p` changes, then so must `?name`. In this way, each binding forms a set.
+
+There are 2 special types of bindings that can be created by a pattern constraint: an empty binding, and a universal binding.
+
+##### Empty Bindings
+The empty bindings occurs when no tuples match. For instance, the binding `[?p :type :dog]` results in: `[]`.
+
+Once an empty bindings appears in a conjunctive join expression, then the total result will be empty.
+
+##### Universal Bindings
+The universal bindings occurs when a pattern matches without any variables being bound. For instance `[:ziggy :name "Ziggy"]` matches exactly one tuple. This creates a single valid binding, despite no variables appearing: `[[]]`
+
+A conjunctive join of any expression to a universal binding is itself, meaning that a join to a conjunctive binding is an identity operation.
+
+#### OR Constraint
+The OR Constraint is also called a _Disjunction_. This type of constraint is made of a list of other constraints. It takes the results of each of the other constraints and forms a union. The variables bound by each of the component constraints must all be the same.
+
+**Example:**
+Using the data above, the constraint:
+
+`(or [?p :type :cat] [?p :name "Anne"])`
+
+Results in bindings of:
+
+`[[?p = :ziggy] [?p = :anne]]`
+
+#### AND Constraint
+The AND Constraint is also called a _Conjunction_. This type of constraint is made of a list of other constraints. The result is an inner join of constraints, where matching variables between constraint bindings must match to be considered in the final result. For each match, all the variables from each of the component constraints get bound. If there are no matching variables, then the result is an outer product.
+
+**Example:**
+Using the data above, the constraint:
+
+`(and [?p :type :cat] [?p :name ?name])`
+
+Specifies a conjunction between bindings of:
+
+`[[?p = :ziggy]]` and
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"] [?p = :ziggy, ?name = "Ziggy"]]`
+
+These constraints share the variable `?p` which is only equal for a single value: `[[?p = :ziggy, ?name = "Ziggy"]]`
+
+Note: The top level `:where` clause has an implicit AND constraint on it.
+
+### NOT Constraint
+The NOT constraint is made of a list of other constraints, and should be used in a conjunction against other constraints. It performs a conjunction on its arguments to create a binding, and this is used to _remove_ bindings from the outer conjunction.
+
+**Example:**
+
+`[?p :name ?name] (not [?p :type :cat])`
+
+This is a compound constraint, formed by an implicit conjunction between a pattern constraint and a NOT constraint. The pattern constraint matches the three `:name` tuples, leading to the bindings:
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"] [?p = :ziggy, ?name = "Ziggy"]]`
+
+Meanwhile, the pattern inside the NOT constraint leads to the bindings: `[[?p = :ziggy]]`. This matches the other bindings with the `?p` variable, so every bindings where there is a matching `?p` will be removed. The result is:
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
+
+### Filter Constraint
+This kind of constraint runs code against bound variables. Whenever the code returns a `false` or `nil` value, then the associated bindings are removed.
+
+**Example:**
+
+`[?p :name ?name] [(re-find #"e" ?name)]`
+
+This is a regular expression search that looks for the letter "e". The `?name` variable only contains an "e" when it is set to "Peter" or "Anne". So the result is:
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
 
