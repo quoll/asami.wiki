@@ -333,3 +333,76 @@ After the first pattern has been resolved, the bindings are:
 The binding expression adds a new variable to each binding:
 
 `[[?p = :pete, ?name = "Peter", ?name-length = 5] [?p = :anne, ?name = "Anne", ?name-length = 4] [?p = :ziggy, ?name = "Ziggy", ?name-length = 5]]`
+
+## Examples
+Start by loading some example movie data:
+```clojure
+(require '[asami.core :as d :refer [q]])
+(def db-uri "asami:mem://movie")
+(d/create-database db-uri)
+(def conn (d/connect db-uri))
+(def first-movies [{:movie/title "Explorers"
+                    :movie/genre "adventure/comedy/family"
+                    :movie/release-year 1985}
+                   {:movie/title "Demolition Man"
+                    :movie/genre "action/sci-fi/thriller"
+                    :movie/release-year 1993}
+                   {:movie/title "Johnny Mnemonic"
+                    :movie/genre "cyber-punk/action"
+                    :movie/release-year 1995}
+                   {:movie/title "Toy Story"
+                    :movie/genre "animation/adventure/comedy"
+                    :movie/release-year 1995}
+                   {:movie/title "Sense and Sensibility"
+                    :movie/genre "drama/romance"
+                    :movie/release-year 1995}])
+
+(d/transact conn {:tx-data first-movies})
+(def db (d/db conn))
+```
+_Simple pattern constraints_. Get the names of movies released in 1995:
+```clojure
+=> (q '[:find ?name :where [?m :movie/release-year 1995][?m :movie/title ?name]] db)
+(["Johnny Mnemonic"] ["Toy Story"] ["Sense and Sensibility"])
+```
+_Projecting a single variable as a sequence_. Get the names of movies released in 1995:
+```clojure
+=> (q '[:find [?name ...] :where [?m :movie/release-year 1995][?m :movie/title ?name]] db)
+("Johnny Mnemonic" "Toy Story" "Sense and Sensibility")
+```
+_Filter constraint_. Get the names and years of movies released after 1990:
+```clojure
+=> (q '[:find ?name ?year :where [?m :movie/release-year ?year][?m :movie/title ?name][(> ?year 1990)]] db)
+(["Demolition Man" 1993] ["Johnny Mnemonic" 1995] ["Toy Story" 1995] ["Sense and Sensibility" 1995])
+```
+_Filter, using external data_. Get the names of movies that include "comedy". This needs a regex, but the parser has trouble with this right now, so just pass it as an extra parameter:
+```clojure
+=> (q '[:find [?name ...] :in $ ?re :where [?m :movie/title ?name][?m :movie/genre ?genre][(re-find ?re ?genre)]] db #"comedy")
+("Explorers" "Toy Story")
+```
+_Single return value_. What is the one movie released in 1985?
+```clojure
+=> (q '[:find ?name . :where [?m :movie/title ?name][?m :movie/release-year 1985]] db)
+"Explorers"
+```
+_Providing bindings for a variable_. What are the movies released in the following list of years: 1985, 1990, 1993
+```clojure
+=> (q '[:find [?name ...] :in $ [?year ...] :where [?m :movie/title ?name][?m :movie/release-year ?year]] db [1985 1990 1993])
+("Explorers" "Demolition Man")
+```
+_OR constraint_. What are the movies released in 1993 or 1995:
+```clojure
+=> (q '[:find [?name ...] :where [?m :movie/title ?name] (or [?m :movie/release-year 1993] [?m :movie/release-year 1995])] db)
+("Demolition Man" "Johnny Mnemonic" "Toy Story" "Sense and Sensibility")
+```
+_NOT constraint, Map form_. 1985 wasn't a very funny year. What are the comedies that were not in 1985? The query is getting long, so break it up and pass the clauses in a map.
+```clojure
+=> (q '{:find [[?name ...]]
+        :in [$ ?comedy]
+        :where [[?m :movie/title ?name]
+                [?m :movie/genre ?genre]
+                [(re-find ?comedy ?genre)]
+                (not [?m :movie/release-year 1985])]}
+      db #"comedy")
+("Toy Story")
+```
