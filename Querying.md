@@ -302,7 +302,7 @@ Meanwhile, the pattern inside the NOT constraint leads to the bindings: `[[?p = 
 
 `[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
 
-### Filter Constraint
+#### Filter Constraint
 This kind of constraint runs code against bound variables. Whenever the code returns a `false` or `nil` value, then the associated bindings are removed.
 
 **Example:**
@@ -313,3 +313,23 @@ This is a regular expression search that looks for the letter "e". The `?name` v
 
 `[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
 
+There are a few things to note about the functions:
+* All functions in `clojure.core` are available.
+* Functions may not be nested.
+* In Clojure, any function in scope can be accessed. There have been inconsistency issues using using `eval` on ClojureScript, so most functions are not directly accessible.
+* The function can be a variable. This means that a novel function can be passed in via the `:in` clause.
+
+#### Binding
+A Binding is not actually a constraint. Instead, it binds a new value based on the output of a Clojure/ClojureScript expression. The expressions follow the same rules as for Filter Constraints. Once a new variable has been bound, other constraints and bindings can refer to this variable
+
+**Example:**
+
+`[?p :name ?name] [(count ?name) ?name-length]`
+
+After the first pattern has been resolved, the bindings are:
+
+`[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"] [?p = :ziggy, ?name = "Ziggy"]]`
+
+The binding expression adds a new variable to each binding:
+
+`[[?p = :pete, ?name = "Peter", ?name-length = 5] [?p = :anne, ?name = "Anne", ?name-length = 4] [?p = :ziggy, ?name = "Ziggy", ?name-length = 5]]`
