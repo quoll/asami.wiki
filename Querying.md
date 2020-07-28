@@ -1,25 +1,25 @@
 # Contents
 
 - [Query Structure](#query-structure)
-- Query Form 
-- Find Clause
-  * Find Clause Description
-  * Aggregate Expressions
-- In Clause
-  * In Clause Description
-- With Clause
-  * With Clause Description
-- Where Clause
-  * Where Clause Description
-  * Pattern Constraint
-  * Empty Bindings
-  * Universal Bindings
-  * OR Constraint
-  * AND Constraint
-  * NOT Constraint
-  * Filter Constraint
-  * Binding
-- Examples
+- [Query Form](#query-form)
+- [Find Clause](#find-clause)
+  * [Find Clause Description](#find-clause-description)
+  * [Aggregate Expressions](#aggregate-expressions)
+- [In Clause](#in-clause)
+  * [In Clause Description](#in-clause-description)
+- [With Clause](#with-clause)
+  * [With Clause Description](#with-clause-description)
+- [Where Clause](#where-clause)
+  * [Where Clause Description](#where-clause-description)
+  * [Pattern Constraint](#pattern-constraint)
+  * [Empty Bindings](#empty-bindings)
+  * [Universal Bindings](#universal-bindings)
+  * [OR Constraint](#or-constraint)
+  * [AND Constraint](#and-constraint)
+  * [NOT Constraint](#not-constraint)
+  * [Filter Constraint](#filter-constraint)
+  * [Binding](#binding)
+- [Examples](#examples)
 
 # Query Structure
 
@@ -37,7 +37,7 @@ _find-clause [ in-clause] [ with-clause ] where-clause_
 
 In general, Asami queries are similar to [Datomic queries](https://docs.datomic.com/on-prem/query.html), but with reduced functionality.
 
-## Find Clause
+## Find Clause Description
 This clause starts with the keyword `:find` followed by the elements to be returned from a query. If using the map form, then use the key `:find` with the elements in a sequence.
 
 ```
