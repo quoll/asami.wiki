@@ -37,7 +37,7 @@ _find-clause [ in-clause] [ with-clause ] where-clause_
 
 In general, Asami queries are similar to [Datomic queries](https://docs.datomic.com/on-prem/query.html), but with reduced functionality.
 
-## Find Clause Description
+## Find Clause
 This clause starts with the keyword `:find` followed by the elements to be returned from a query. If using the map form, then use the key `:find` with the elements in a sequence.
 
 ```
@@ -53,7 +53,7 @@ aggregate-operator := 'sum' | 'count' | 'avg' | 'max' | 'min' | 'first' | 'last'
 
 _Note: find-sequence, find-tuple, and find-scalar should all wrap find-element rather than variable. This will be addressed in [Issue #51](https://github.com/threatgrid/asami/issues/51)_
 
-### Find Description
+### Find Clause Description
 The elements in a `:find` clause describe the data to be returned from a query. These elements select the data that is identified in `:where` clause. It is an error for a variable to appear in the `:find` clause if it does not appear in the `:where` clause.
 
 The results from a query will have different types, depending on the form of the `:find` clause:
