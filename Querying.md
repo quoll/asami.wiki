@@ -40,3 +40,7 @@ The results from a query will have different types, depending on the form of the
 | find-tuple    | `[?a ?b]`  | Single vector of scalars |
 | find-scalar   | `?a .`     | Single scalar value      |
 
+* **Elements**: This is the basic query form, and simply projects the selected items, with one vector containing these values for every result row.
+* **Sequence**: Similar to a standard selection with a single variable. However, every row returns just a single value instead of a vector containing a value.
+* **Tuple**: This packages a single result row as a vector, without the sequence that would usually wrap the rows. Any result rows after the first will be ignored.
+* **Scalar**: Returns a single value from the first result row. Any result rows after the first will be ignored.
