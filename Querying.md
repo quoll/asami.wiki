@@ -40,7 +40,40 @@ The results from a query will have different types, depending on the form of the
 | find-tuple    | `[?a ?b]`  | Single vector of scalars |
 | find-scalar   | `?a .`     | Single scalar value      |
 
-* **Elements**: This is the basic query form, and simply projects the selected items, with one vector containing these values for every result row.
+* **Elements**: This is the basic query form, and simply projects the selected items, with one vector containing these values for every result row. While rarely used, results have metadata with includes the variable name for each column.
 * **Sequence**: Similar to a standard selection with a single variable. However, every row returns just a single value instead of a vector containing a value.
 * **Tuple**: This packages a single result row as a vector, without the sequence that would usually wrap the rows. Any result rows after the first will be ignored.
 * **Scalar**: Returns a single value from the first result row. Any result rows after the first will be ignored.
+
+### Aggregate Expressions
+The find clause may also include _aggregate_ expressions. These return the aggregate value like any other variable.
+
+Example:
+Consider the following set of results from the find clause: `:find ?student ?subject`
+| ?student | ?subject|
+|----------|---------|
+| "Alice"  | "PH101" |
+| "Alice"  | "PH102" |
+| "Bob"    | "ME100" |
+| "Bob"    | "ME101" |
+| "Bob"    | "E3101" |
+
+If this clause is changed to: `:find ?student (count ?subject)`
+Then the results will change to:
+| ?student | ?count-subject |
+|----------|:--------------:|
+| "Alice"  |       2        |
+| "Bob"    |       3        |
+
+Note that the column name (found in the metadata of the results) is automatically generated from the operator and the variable.
+
+Available aggregate operators are:
+| Operator | Description                                     |
+|----------|-------------------------------------------------|
+| `count`  | The number of matching results.                 |
+| `sum`    | The sum of all values. Numerical data only.     |
+| `avg`    | The average of all values. Numerical data only. |
+| `max`    | The maximum value. Data must be comparable.     |
+| `min`    | The minimum value. Data must be comparable.     |
+| `first`  | The first value in the results.                 |
+| `last`   | The last value in the results.                  |
