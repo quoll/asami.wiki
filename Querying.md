@@ -1,3 +1,26 @@
+# Contents
+
+- [Query Structure](#query-structure)
+- Query Form 
+- Find Clause
+  * Find Clause Description
+  * Aggregate Expressions
+- In Clause
+  * In Clause Description
+- With Clause
+  * With Clause Description
+- Where Clause
+  * Where Clause Description
+  * Pattern Constraint
+  * Empty Bindings
+  * Universal Bindings
+  * OR Constraint
+  * AND Constraint
+  * NOT Constraint
+  * Filter Constraint
+  * Binding
+- Examples
+
 # Query Structure
 
 Asami queries can be provided as a:
@@ -7,7 +30,7 @@ Asami queries can be provided as a:
 
 Internally, all queries will be converted to the map form, but the other formats may be more useful in different contexts. For consistency, the sequence form will typically be shown.
 
-# Form
+# Query Form
 Queries have the form:
 
 _find-clause [ in-clause] [ with-clause ] where-clause_
@@ -287,7 +310,7 @@ These constraints share the variable `?p` which is only equal for a single value
 
 Note: The top level `:where` clause has an implicit AND constraint on it.
 
-### NOT Constraint
+#### NOT Constraint
 The NOT constraint is made of a list of other constraints, and should be used in a conjunction against other constraints. It performs a conjunction on its arguments to create a binding, and this is used to _remove_ bindings from the outer conjunction.
 
 **Example:**
