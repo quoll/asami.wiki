@@ -3,7 +3,7 @@
 - [Transact](#transact)
   * [Setup](#setup)
   * [Transacting](#transacting)
-  * [Data Formats](#data-formats)
+  * [Transaction Data Structure](#transaction-data-structure)
   * [tx-data](#tx-data)
   * [Entity IDs](#entity-ids)
   * [Temporary IDs](#temporary-ids)
@@ -83,7 +83,7 @@ Dereferencing the response and looking at the structure with `(clojure.pprint/pp
 ```
 These structures will be explained below.
 
-## Data Formats
+## Transaction Data Structure
 All data in a graph is of the form:
 
 _node-1_ _edge_ _node-2_
