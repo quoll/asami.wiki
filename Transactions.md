@@ -193,4 +193,75 @@ This displays the internal node ID for the Fitzwilliam entity, and then the retr
 {:name "Fitzwilliam", :home "Pemberley"}
 ```
 ## Entity Updates
-_TODO_
+Asami has no schema, and with an _Open World Assumption_ it allows all attributes to be multi-arity. This means that transacting new data for an entity will lead to it being added to the entity, rather than modifying anything that is there.
+
+This can be shown with some simple entities:
+```clojure
+(require '[asami.core :as d])
+(def db-uri "asami:mem://entity-data")
+(d/create-database db-uri)
+(def conn (d/connect db-uri))
+(def data [{:db/ident "will" :name "William" :home "Pemberley"}
+           {:db/ident "liz" :name "Lizzy" :home "Longbourn"}])
+(def tx (d/transact conn {:tx-data data}))
+```
+The first entity should be named "Fitzwilliam", but loading this data only adds to the entity, and does not replace it. Right now, entities do not show multiple values for an attribute as they are extracted as key/value pairs for a map, so we should query for the names on this entity:
+```clojure
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+(def tx (d/transact conn {:tx-data [{:db/ident "will" :name "Fitzwilliam"}]}))
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+```
+The first query shows names of: `("William")`
+
+While the second query shows: `("William" "Fitzwilliam")`
+
+Extracting this as an entity will attempt to load both names, with only one appearing in the result.
+
+Asami provides an annotation to uploads to indicate that an attribute is to be updated. This is done by appending the quote character (`'`) to the attribute name. Using this, we can repeat the above operation to update Lizzy's name to Elizabeth.
+```clojure
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "liz"]] (d/db conn))
+(def tx (d/transact conn {:tx-data [{:db/ident "liz" :name' "Elizabeth"}]}))
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "liz"]] (d/db conn))
+```
+Note how the transacted data has an attribute of `:name'` rather than `:name`.
+
+The first query shows names of: `("Lizzy")`
+
+The second query shows: `("Elizabeth")`
+
+Multiple fields may be loaded at once. Those which are annotated with a quote will be replaced, while all others are simply inserted.
+
+### Replacement Annotations
+The use of a quote on a keyword is called a _Replacement Annotation_. It is safe to use a replacement annotation on an attribute that does not yet exist, making it possible to use them liberally even when creating an entity. It is not possible to annotate the `:db/id` or `:db/ident` attributes.
+
+Replacement annotations result in the database finding existing datoms that use the annotated attribute and removing those datoms before inserting the new one. Because of this, we can use this to fix the problem of Fitzwilliam having 2 names after the last section:
+```clojure
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+(def tx (d/transact conn {:tx-data [{:db/ident "will" :name' "Fitzwilliam" :county "Derbyshire" :income' 10000}]}))
+(d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+(d/entity (d/db conn) "will")
+```
+The first query returns: `("William" "Fitzwilliam")`
+
+After the transaction, we can see the names returned are: `("Fitzwilliam")`
+
+The final entity is:
+```clojure
+{:home "Pemberley",
+ :name "Fitzwilliam",
+ :county "Derbyshire",
+ :income 10000}
+```
+
+We can see the operations that made this change:
+```clojure
+=> (pprint (:tx-data @tx))
+(#datom [:tg/node-10498 :name "William" 4 false]
+ #datom [:tg/node-10498 :name "Fitzwilliam" 4 false]
+ #datom [:tg/node-10498 :name "Fitzwilliam" 4 true]
+ #datom [:tg/node-10498 :county "Derbyshire" 4 true]
+ #datom [:tg/node-10498 :income 10000 4 true])
+```
+We can see that the first 2 statements remove the existing values for the `:name` attribute, and then replace them with the new value (which happened to match one of the previous values).
+
+We can also see that the `:income` attribute was added normally with no existing statements to be removed.
