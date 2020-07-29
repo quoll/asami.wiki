@@ -1,3 +1,17 @@
+# Contents
+
+- [Transact](#transact)
+  * [Setup](#setup)
+  * [Transacting](#transacting)
+  * [Data Formats](#data-formats)
+  * [tx-data](#tx-data)
+  * [Entity IDs](#entity-ids)
+  * [Temporary IDs](#temporary-ids)
+  * [Identity Values](#identity-values)
+  * [:tempids](#tempids)
+- [Entity Updates](#entity-updates)
+  * [Replacement Annotations](#replacement-annotations)
+
 Transactions are the mechanism for modifying a database. No previous versions of the database are modified. Instead a new database is created with the changes incorporated. Both the old and the new databases share the majority of their data, so this process is fast and efficient in storage.
 
 Transactions are executed against the _Connection_ by which the database is accessed. This updates the latest database available in the connection, and all the previous databases remain available through the history.
@@ -139,7 +153,7 @@ These 2 entities will be represented with tuples like the following:
 :tg/node-1031 :inventory/replaced-by :tg/node-1032
 ```
 
-## Identity values
+## Identity Values
 Entities can have a value that is associated with their identity via the `:db/ident` property. Unlike `:db/id` this is a real attribute that is placed on the entity, although it is hidden when entities are retrieved via the [`entity`](https://github.com/threatgrid/asami/wiki/Asami-API#entity) function.
 
 Like the `:db/id` pseudo attribute, the `:db/ident` attribute can be used to identify an entity during a transaction, or when retrieving an entity. This form of ID is often very useful for addressing entities in subsequent transactions. The `:db/ident` attribute can be any data type.
@@ -192,7 +206,7 @@ This displays the internal node ID for the Fitzwilliam entity, and then the retr
 :tg/node-10504
 {:name "Fitzwilliam", :home "Pemberley"}
 ```
-## Entity Updates
+# Entity Updates
 Asami has no schema, and with an _Open World Assumption_ it allows all attributes to be multi-arity. This means that transacting new data for an entity will lead to it being added to the entity, rather than modifying anything that is there.
 
 This can be shown with some simple entities:
@@ -231,7 +245,7 @@ The second query shows: `("Elizabeth")`
 
 Multiple fields may be loaded at once. Those which are annotated with a quote will be replaced, while all others are simply inserted.
 
-### Replacement Annotations
+## Replacement Annotations
 The use of a quote on a keyword is called a _Replacement Annotation_. It is safe to use a replacement annotation on an attribute that does not yet exist, making it possible to use them liberally even when creating an entity. It is not possible to annotate the `:db/id` or `:db/ident` attributes.
 
 Replacement annotations result in the database finding existing datoms that use the annotated attribute and removing those datoms before inserting the new one. Because of this, we can use this to fix the problem of Fitzwilliam having 2 names after the last section:
