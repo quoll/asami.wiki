@@ -96,7 +96,7 @@ params: `db` `id`
 
 Returns an entity based on an identifier. This eagerly retrieves the entity. Objects may be nested, but references to top level objects will be `nil` in order to avoid loops.
 
-_TODO: These objects can be made intelligent and lazy.
+_TODO: These objects can be made intelligent and lazy._
 
 ### `q`
 params: `query` `inputs...`
