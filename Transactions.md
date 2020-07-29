@@ -192,3 +192,5 @@ This displays the internal node ID for the Fitzwilliam entity, and then the retr
 :tg/node-10504
 {:name "Fitzwilliam", :home "Pemberley"}
 ```
+## Entity Updates
+_TODO_
