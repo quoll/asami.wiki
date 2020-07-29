@@ -94,7 +94,7 @@ This function returns a future/delay object that will refer to a map containing 
 ### `entity`
 params: `db` `id`
 
-Returns an entity based on an identifier, either the `:db/id` or a `:db/ident` if one is available. This eagerly retrieves the entity. Objects may be nested, but references to top level objects will be `nil` in order to avoid loops.
+Returns an entity based on an identifier, either the `:db/id` or a `:db/ident` if this is available. This eagerly retrieves the entity. Objects may be nested, but references to top level objects will be `nil` in order to avoid loops.
 
 _TODO: These objects can be made intelligent and lazy._
 
