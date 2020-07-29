@@ -1,0 +1,111 @@
+# Introduction to Asami
+
+Asami is a simple in-memory graph database. It was initially built as an in-memory graph for Naga, but now exists in it's own project. The principal API is in `asami.core`.
+
+Asami is still under development.
+
+
+## asami.core
+The `asami.core` namespace is where the main APIs for interacting with Asami are found. These attempt to be similar to Datomic, though not identical.
+
+### `now`
+Returns the current instant.
+
+### `instant?`
+params: t
+
+Tests if a value `t` is a time instant.
+
+### `create-database`
+params: `uri`
+
+Creates database specified by the `uri` parameter.
+Returns true if the database was created, false if it already exists.
+
+### `connect`
+params: `uri`
+
+Connects to the specified database, returning a Connection. In-memory databases get created if they do not exist already.
+
+Currently, only in-memory graphs are available. The URI forms for these are:
+* `asami:mem://`_dbname_    &nbsp; A standard graph
+* `asami:multi://`_dbname_  &nbsp; A multigraph (multiple edges can connect the same nodes together)
+
+### `db`
+params: `connection`
+
+Retrieves the most recent value of the database specified by the connection. Databases are read-only and immutable.
+
+### `as-of`
+params: `db` `t`
+
+Retrieves the database as of a given moment, inclusive. The `t` value may be an instant, or a transaction ID. The database returned will be whatever database was the latest at the specified time or transaction.
+
+### `as-of-t`
+params: `db`
+
+Returns the `as-of` point for a database, or `nil` if none.
+
+### `since`
+params: `db` `t`
+
+Returns the value of the database since some point `t`, exclusive. `t` can be a transaction number, or instant.
+
+### `since-t`
+params: `db`
+
+Returns the `since` point for a database, or `nil` if none.
+
+### `graph`
+params: `db`
+
+Returns the graph object associated with a database. This is needed for some operations that work with the graph directly, like analytics, or the Loom API.
+
+### `as-database`
+params: `graph` [`uri`]
+
+Creates a Database around an existing Graph.
+- `graph`: The graph to build a database around.
+- `uri`: Optional. The uri of the database. If this is provided then a connection will be available.
+
+### `transact`
+params: `connection` `tx-info`
+
+Updates a database. This is currently synchronous, but returns a future or delay for compatibility with Datomic.
+- `connection`: The connection to the database to be updated.
+- `tx-info`: This is either a seq of items to be transacted, or a map containing a :tx-data value with such a seq.
+Each item to be transacted is one of:
+  - vector of the form: [:db/assert entity attribute value] - creates a datom
+  - vector of the form: [:db/retract entity attribute value] - removes a datom
+  - map: an entity to be inserted/updated.
+
+Entities and assertions may have attributes that are keywords with a trailing ' character.
+When these appear an existing attribute without that character will be replaced. This only occurs for the top level
+entity, and is not applied to attributes appearing in nested structures.
+Entities can be assigned a `:db/id` value. If this is a negative number, then it is considered a temporary value and will be mapped to a system-allocated ID. Other entities can reference such an entity in the same transaction using that ID. While `:db/id` looks like an attribute, it is actually a reference to the node of the entity itself.
+Entities can be provided a `:db/ident` value of any type. This will be considered unique, and can be used to identify entities for updates in this and subsequent transactions. The `:db/ident` attribute is hidden when the object is exported as an entity.
+
+This function returns a future/delay object that will refer to a map containing the following:
+| `:db-before` |   database value before the transaction |
+| `:db-after`  |   database value after the transaction  |
+| `:tx-data`   |   sequence of datoms produced by the transaction |
+| `:tempids`   |   mapping of the temporary IDs in entities to the allocated nodes |
+
+### `entity`
+params: `db` `id`
+
+Returns an entity based on an identifier. This eagerly retrieves the entity. Objects may be nested, but references to top level objects will be `nil` in order to avoid loops.
+
+_TODO: These objects can be made intelligent and lazy.
+
+### `q`
+params: `query` `inputs...`
+
+Execute a query against the provided inputs.
+The query can be a map, a seq, or a string.
+See the [Query documentation](https://github.com/threatgrid/asami/wiki/Querying) for a full description of queries.
+
+
+## Other
+Asami implements graphs using a standard protocol, so the hope is to expand upon this in future, particularly for durable storage implementations. The code in process right now is based on a design that [Mulgara](https://github.com/quoll/mulgara) was working towards.
+
