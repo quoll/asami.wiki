@@ -6,9 +6,9 @@ Entities may also have more complicated structures, containing nested elements. 
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
 
 - [Basic Structure](#basic-structure)
-- * [Identifiers](#identifiers)
-- * [:db/ident](#dbident)
-- * [:db/id](#dbid)
+  * [Identifiers](#identifiers)
+  * [:db/ident](#dbident)
+  * [:db/id](#dbid)
 - [Nested Objects](#nested-objects)
 - [Nested References](#nested-references)
 - [Top Level Entity References](#top-level-entity-references)
