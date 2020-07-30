@@ -3,6 +3,12 @@ Asami allow Clojure objects to be written to the graph and retrieved. These obje
 
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
 
+- [Basic Structure](#basic-structure)
+- * [Identifiers](#identifiers)
+- * [:db/ident](#db-ident)
+- * [:db/id](#db-id)
+- [Nested Structure](#nested-structure)
+
 ## Basic Structure
 Asami breaks entities up into _datoms_ (tuples containing an _entity/attribute/value_) which are then stored in the graph.
 
@@ -12,10 +18,10 @@ Consider a small object to be converted into tuples:
 ```clojure
 {:name "Fitzwilliam" :home "Pemberley"}
 ```
-The first step it to allocate a node for the object, for instance `:tg/node-10498`. The resulting tuples are:
+The first step it to allocate a node for the object, for instance `:tg/node-10499`. The resulting tuples are:
 ```
-:tg/node-10498 :name "Fitzwilliam"
-:tg/node-10498 :home "Pemberley"
+:tg/node-10499 :name "Fitzwilliam"
+:tg/node-10499 :home "Pemberley"
 ```
 Since an identifier was not provided, the system will also add a statement making the node its own identifier. Finally, a property called `:tg/entity` is added to indicate that the node is an entity. This makes it easy to distinguish entities from other nodes in the database.
 
@@ -34,10 +40,10 @@ We can see all of this in action if we add the entity to a database and read bac
 ```
 The allocated node may differ, but the results should appear like this:
 ```clojure
-(#datom [:tg/node-10498 :db/ident :tg/node-10498 1 true]
- #datom [:tg/node-10498 :tg/entity true 1 true]
- #datom [:tg/node-10498 :name "Fitzwilliam" 1 true]
- #datom [:tg/node-10498 :home "Pemberley" 1 true])
+(#datom [:tg/node-10499 :db/ident :tg/node-10498 1 true]
+ #datom [:tg/node-10499 :tg/entity true 1 true]
+ #datom [:tg/node-10499 :name "Fitzwilliam" 1 true]
+ #datom [:tg/node-10499 :home "Pemberley" 1 true])
 ```
 ### Identifiers
 #### :ib/ident
@@ -49,15 +55,15 @@ Alternatively, a value may be specifically passed for `:db/ident`:
 ```
 This is the second transaction, so the transaction ID on the resulting datoms has incremented:
 ```clojure
-(#datom [:tg/node-10501 :db/ident "lizzy" 2 true]
- #datom [:tg/node-10501 :tg/entity true 2 true]
- #datom [:tg/node-10501 :name "Elizabeth" 2 true]
- #datom [:tg/node-10501 :home "Longbourn" 2 true])
+(#datom [:tg/node-10502 :db/ident "lizzy" 2 true]
+ #datom [:tg/node-10502 :tg/entity true 2 true]
+ #datom [:tg/node-10502 :name "Elizabeth" 2 true]
+ #datom [:tg/node-10502 :home "Longbourn" 2 true])
 ```
 #### :ib/id
 The node to use can also be set by using the `:db/id` attribute.
 ```clojure
-(def data [{:db/id :tg/node-mynode :name "Charles" :home "Yorkshire"}])
+(def data [{:db/id :tg/node-mynode :name "Jane" :home "Longbourn"}])
 (def tx (d/transact conn {:tx-data data}))
 (pprint (:tx-data @tx))
 ```
@@ -65,6 +71,129 @@ The resulting datoms use the specified node:
 ```clojure
 (#datom [:tg/node-mynode :db/ident :tg/node-mynode 3 true]
  #datom [:tg/node-mynode :tg/entity true 3 true]
- #datom [:tg/node-mynode :name "Charles" 3 true]
- #datom [:tg/node-mynode :home "Yorkshire" 3 true])
+ #datom [:tg/node-mynode :name "Jane" 3 true]
+ #datom [:tg/node-mynode :home "Longbourn" 3 true])
+```
+## Nested Structure
+Entities may be more complicated structures, containing nested elements. These include other objects or arrays.
+
+Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
+
+## Nested Objects
+Objects can be nested in an entity, and are encoded in nearly the same way as the entity:
+```clojure
+(def data [{:db/ident "catherine"
+            :name "Catherine"
+            :home {:name "Rosings Park"
+                   :village "Rosings"
+                   :town "Hunsford"
+                   :county "Kent"}}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+The value of the `:home` attribute is an object will be assigned its own node. The example here, the node assigned for the sub-object is `:tg/node-10508`.
+```clojure
+(#datom [:tg/node-10507 :tg/entity true 4 true]
+ #datom [:tg/node-10507 :db/ident "catherine" 4 true]
+ #datom [:tg/node-10507 :name "Catherine" 4 true]
+ #datom [:tg/node-10507 :home :tg/node-10508 4 true]
+ #datom [:tg/node-10508 :name "Rosings Park" 4 true]
+ #datom [:tg/node-10508 :village "Rosings" 4 true]
+ #datom [:tg/node-10508 :town "Hunsford" 4 true]
+ #datom [:tg/node-10508 :county "Kent" 4 true])
+```
+Unlike the top-level entity, the sub-object does not have the `:tg/entity` property. Otherwise, sub-objects are encoded identically to top-level entities.
+
+### Nested References
+Nested objects can be given identifiers like any other object. This is particularly useful for later reference:
+```clojure
+(def data [{:db/ident "charles"
+            :name "Charles"
+            :home {:db/ident "scarborough"
+                   :town "Scarborough"
+                   :county "Yorkshire"}}
+           {:db/ident "jane"
+            :name "Jane"
+            :home {:db/ident "scarborough"}}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+Jane's home is not defining an entire object, but instead it references an existing object (a `:db/id` temporary property can also be used). 
+
+The result creates node `:tg/node-10512` for Charles's home, and then re-uses this node for Jane:
+```clojure
+(#datom [:tg/node-10511 :db/ident "charles" 5 true]
+ #datom [:tg/node-10511 :tg/entity true 5 true]
+ #datom [:tg/node-10511 :name "Charles" 5 true]
+ #datom [:tg/node-10511 :home :tg/node-10512 5 true]
+ #datom [:tg/node-10512 :db/ident "scarborough" 5 true]
+ #datom [:tg/node-10512 :town "Scarborough" 5 true]
+ #datom [:tg/node-10512 :county "Yorkshire" 5 true]
+ #datom [:tg/node-10513 :db/ident "jane" 5 true]
+ #datom [:tg/node-10513 :tg/entity true 5 true]
+ #datom [:tg/node-10513 :name "Jane" 5 true]
+ #datom [:tg/node-10513 :home :tg/node-10512 5 true])
+```
+We can see these that this data is shared by both entities when we try to read them:
+```clojure
+=> (d/entity (d/db conn) "charles")
+{:name "Charles", :home {:town "Scarborough", :county "Yorkshire"}}
+=> (d/entity (d/db conn) "jane")
+{:name "Jane", :home {:town "Scarborough", :county "Yorkshire"}}
+```
+Also, by providing a reference, we can ask for the object directly, despite it not being a top-level entity:
+```clojure
+=> (d/entity (d/db conn) "scarborough")
+{:town "Scarborough", :county "Yorkshire"}
+```
+### Top Level Entity References
+Top-level entities can also be referenced inside an object. However, because these objects are considered special, they are not retrieved in entities, and instead a reference is returned.
+```clojure
+(def data [{:db/ident "anne"
+            :name "Anne"
+            :sister {:db/ident "catherine"}}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+This refers to Anne's sister Catherine ([defined earlier](#nested-objects)) by directly referencing her node, in the same way that Jane and Charles referred to the same home:
+```clojure
+(#datom [:tg/node-10516 :tg/entity true 6 true]
+ #datom [:tg/node-10516 :db/ident "anne" 6 true]
+ #datom [:tg/node-10516 :name "Anne" 6 true]
+ #datom [:tg/node-10516 :sister :tg/node-10507 6 true])
+```
+However, when loading Anne's details, we don't see the top-level entity nested. Instead, we will get a reference to that entity:
+```clojure
+=> (d/entity (d/db conn) "anne")
+{:name "Anne", :sister #:db{:ident "catherine"}}
+```
+### Loops
+Allowing references across the data like this can form loops. These are detected, and an object will not be re-loaded. For instance, in the following definition, Catherine is Mrs Bennet's daughter, and Mrs Bennet is Catherine's mother:
+```clojure
+(def data [{:db/ident "family"
+            :mother {:db/ident "mbennet" :name "Mrs Bennet" :daughter {:db/ident "kitty"}}
+            :child {:db/ident "kitty" :name "Catherine" :mother {:db/ident "mbennet"}}}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+```clojure
+(#datom [:tg/node-10521 :tg/entity true 7 true]
+ #datom [:tg/node-10521 :db/ident "family" 7 true]
+ #datom [:tg/node-10521 :mother :tg/node-10522 7 true]
+ #datom [:tg/node-10522 :db/ident "mbennet" 7 true]
+ #datom [:tg/node-10522 :name "Mrs Bennet" 7 true]
+ #datom [:tg/node-10522 :daughter :tg/node-10523 7 true]
+ #datom [:tg/node-10523 :db/ident "kitty" 7 true]
+ #datom [:tg/node-10521 :child :tg/node-10523 7 true]
+ #datom [:tg/node-10523 :name "Catherine" 7 true]
+ #datom [:tg/node-10523 :mother :tg/node-10522 7 true])
+```
+This forms a loop between Mrs Bennet at `:tg/node-10522` and her daughter Catherine at `:tg/node-10523`. Without loop detection, trying to load either of these entities would loop forever. Loops can terminate at slightly different places, depending on where an object is encountered. We can see this depending on whether we load the entity for Mrs Bennet, Catherine, or the family:
+```clojure
+=> (d/entity (d/db conn) "family")
+{:mother {:name "Mrs Bennet", :daughter {:name "Catherine"}}, :child {:name "Catherine", :mother {:name "Mrs Bennet"}}}
+=> (d/entity (d/db conn) "mbennet")
+{:name "Mrs Bennet", :daughter {:name "Catherine", :mother {:name "Mrs Bennet"}}}
+=> (d/entity (d/db conn) "kitty")
+{:name "Catherine", :mother {:name "Mrs Bennet", :daughter {:name "Catherine"}}}
 ```
