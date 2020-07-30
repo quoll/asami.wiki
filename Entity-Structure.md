@@ -1,13 +1,18 @@
 # Overview
 Asami allow Clojure objects to be written to the graph and retrieved. These objects are referred to as _Entities_, to align with a similar concept in Datomic.
 
+Entities may also have more complicated structures, containing nested elements. These include other objects or arrays. Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
+
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
 
 - [Basic Structure](#basic-structure)
 - * [Identifiers](#identifiers)
 - * [:db/ident](#db-ident)
 - * [:db/id](#db-id)
-- [Nested Structure](#nested-structure)
+- [Nested Objects](#nested-objects)
+- [Nested References](#nested-references)
+- [Top Level Entity References](#top-level-entity-references)
+- [Loops](#loops)
 
 ## Basic Structure
 Asami breaks entities up into _datoms_ (tuples containing an _entity/attribute/value_) which are then stored in the graph.
@@ -74,11 +79,6 @@ The resulting datoms use the specified node:
  #datom [:tg/node-mynode :name "Jane" 3 true]
  #datom [:tg/node-mynode :home "Longbourn" 3 true])
 ```
-## Nested Structure
-Entities may be more complicated structures, containing nested elements. These include other objects or arrays.
-
-Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
-
 ## Nested Objects
 Objects can be nested in an entity, and are encoded in nearly the same way as the entity:
 ```clojure
