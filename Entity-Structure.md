@@ -40,6 +40,7 @@ The allocated node may differ, but the results should appear like this:
  #datom [:tg/node-10498 :home "Pemberley" 1 true])
 ```
 ### Identifiers
+#### :ib/ident
 Alternatively, a value may be specifically passed for `:db/ident`:
 ```clojure
 (def data [{:db/ident "lizzy" :name "Elizabeth" :home "Longbourn"}])
@@ -53,6 +54,7 @@ This is the second transaction, so the transaction ID on the resulting datoms ha
  #datom [:tg/node-10501 :name "Elizabeth" 2 true]
  #datom [:tg/node-10501 :home "Longbourn" 2 true])
 ```
+#### :ib/id
 The node to use can also be set by using the `:db/id` attribute.
 ```clojure
 (def data [{:db/id :tg/node-mynode :name "Charles" :home "Yorkshire"}])
