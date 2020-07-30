@@ -4,9 +4,23 @@ Asami is a simple in-memory graph database. It was initially built as an in-memo
 
 Asami is still under development.
 
-
 ## asami.core
 The `asami.core` namespace is where the main APIs for interacting with Asami are found. These attempt to be similar to Datomic, though not identical.
+
+- [now](#now)
+- [instant?](#instant)
+- [create-database](#create-database)
+- [connect](#connect)
+- [db](#db)
+- [as-of](#as-of)
+- [as-of-t](#as-of-t)
+- [since](#since)
+- [since-t](#since-t)
+- [graph](#graph)
+- [as-database](#as-database)
+- [transact](#transact)
+- [entity](#entity)
+- [q](#q)
 
 ### `now`
 Returns the current instant.
