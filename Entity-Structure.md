@@ -7,8 +7,8 @@ The original purpose of Asami's entity implementation was to store and retrieve 
 
 - [Basic Structure](#basic-structure)
 - * [Identifiers](#identifiers)
-- * [:db/ident](#db-ident)
-- * [:db/id](#db-id)
+- * [:db/ident](#dbident)
+- * [:db/id](#dbid)
 - [Nested Objects](#nested-objects)
 - [Nested References](#nested-references)
 - [Top Level Entity References](#top-level-entity-references)
@@ -51,7 +51,7 @@ The allocated node may differ, but the results should appear like this:
  #datom [:tg/node-10499 :home "Pemberley" 1 true])
 ```
 ### Identifiers
-#### :ib/ident
+#### :db/ident
 Alternatively, a value may be specifically passed for `:db/ident`:
 ```clojure
 (def data [{:db/ident "lizzy" :name "Elizabeth" :home "Longbourn"}])
@@ -65,7 +65,7 @@ This is the second transaction, so the transaction ID on the resulting datoms ha
  #datom [:tg/node-10502 :name "Elizabeth" 2 true]
  #datom [:tg/node-10502 :home "Longbourn" 2 true])
 ```
-#### :ib/id
+#### :db/id
 The node to use can also be set by using the `:db/id` attribute.
 ```clojure
 (def data [{:db/id :tg/node-mynode :name "Jane" :home "Longbourn"}])
