@@ -16,6 +16,12 @@ The original purpose of Asami's entity implementation was to store and retrieve 
 - [Top Level Entity References](#top-level-entity-references)
 - [Loops](#loops)
 
+- [Arrays](#arrays)
+  * [Simple Array](#simple-array)
+  * [Containership](#containership)
+  * [Zuko](#zuko)
+  * [Structures with Arrays](#structures-with-arrays)
+
 ## Basic Structure
 Asami breaks entities up into _datoms_ (tuples containing an _entity/attribute/value_) which are then stored in the graph.
 
@@ -225,4 +231,116 @@ While a graph can encode multiple values for a single attribute, these have the 
 Asami avoids these issues by storing a graph as a [linked list](https://en.wikipedia.org/wiki/Linked_list). However, this can make the searching the array difficult in a standard query, so extra statements are also added to make querying easier.
 
 ### Simple Array
-When an array is encoded a node is created to represent the list. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/next` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/next` attribute is the end of the list.
+When an array is encoded, a node is created to represent the list for that array. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/next` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/next` attribute is the end of the list, often called the list's _tail_.
+
+![Nodes forming a Linked List](/threatgrid/asami/wiki/images/linked-list.png)
+
+The values for this list are then linked to each node by the `:tg/first` attribute. For instance, if this list contained the strings `["one", "two", "three", "four"]` then it would appear as follows:
+```clojure
+[:tg/node-10527 :tg/first "one"]
+[:tg/node-10527 :tg/rest :tg/node-10528]
+[:tg/node-10528 :tg/first "two"]
+[:tg/node-10528 :tg/rest :tg/node-10529]
+[:tg/node-10529 :tg/first "three"]
+[:tg/node-10529 :tg/rest :tg/node-10530]
+[:tg/node-10530 :tg/first "four"]
+```
+
+![Linked List with strings](/threatgrid/asami/wiki/images/linked-list-data.png)
+
+
+
+### Containership
+Asami also adds extra statements to make it easier to find all of the elements in a list while querying. The first node that represents the list is linked to each value in the list by the `:tg/contains` attribute.
+
+The final structure looks like this:
+```clojure
+:tg/node-10527 :tg/first "one"
+:tg/node-10527 :tg/rest :tg/node-10528
+:tg/node-10528 :tg/first "two"
+:tg/node-10528 :tg/rest :tg/node-10529
+:tg/node-10529 :tg/first "three"
+:tg/node-10529 :tg/rest :tg/node-10530
+:tg/node-10530 :tg/first "four"
+:tg/node-10527 :tg/contains "one"
+:tg/node-10527 :tg/contains "two"
+:tg/node-10527 :tg/contains "three"
+:tg/node-10527 :tg/contains "four"
+```
+![Complete Linked List structure](/threatgrid/asami/wiki/images/linked-list-full.png)
+
+#### Zuko
+Entity encoding and decoding is performed via the [Zuko](https://github.com/threatgrid/zuko) library. When Asami talks to this library, it uses the `:tg/rest` and `:tg/contains` attributes.
+
+Some other databases restrict attributes to a single data type, meaning that a different attribute is needed for each type of data to be stored in the list. This is managed by a pair of functions in the `NodeAPI` protocol in `zuko.node` called `data-attribute` and `container-attribute`. [Naga](https://github.com/threatgrid/naga) uses Zuko to build structures for [Datomic](https://www.datomic.com/on-prem.html) using the Zuko library, and it uses these functions to handle the various datatypes.
+
+### Structures With Arrays
+Arrays are not encoded directly, but only as a nested structure within an entity.
+
+The array described above comes from:
+```clojure
+(def data [{:name "numbers" :values ["one" "two" "three" "four"]}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+```
+(#datom [:tg/node-10526 :db/ident :tg/node-10526 8 true]
+ #datom [:tg/node-10526 :tg/entity true 8 true]
+ #datom [:tg/node-10526 :name "numbers" 8 true]
+ #datom [:tg/node-10526 :values :tg/node-10527 8 true]
+ #datom [:tg/node-10527 :tg/first "one" 8 true]
+ #datom [:tg/node-10527 :tg/rest :tg/node-10528 8 true]
+ #datom [:tg/node-10528 :tg/first "two" 8 true]
+ #datom [:tg/node-10528 :tg/rest :tg/node-10529 8 true]
+ #datom [:tg/node-10529 :tg/first "three" 8 true]
+ #datom [:tg/node-10529 :tg/rest :tg/node-10530 8 true]
+ #datom [:tg/node-10530 :tg/first "four" 8 true]
+ #datom [:tg/node-10527 :tg/contains "one" 8 true]
+ #datom [:tg/node-10527 :tg/contains "two" 8 true]
+ #datom [:tg/node-10527 :tg/contains "three" 8 true]
+ #datom [:tg/node-10527 :tg/contains "four" 8 true])
+```
+![Entity with nested array](/threatgrid/asami/wiki/images/linked-list-entity.png)
+
+### Structuring
+All of the above can be nested arbitrarily, with objects and arrays being valid nested structures within any other object.
+
+A small example showing objects in an array is:
+```clojure
+(def data [{:db/ident "bennet"
+            :type "family"
+            :name "Bennet"
+            :children [{:name "Jane"}
+                       {:name "Elizabeth"}
+                       {:name "Mary"}
+                       {:name "Catherine"}
+                       {:name "Lydia"}]}])
+(def tx (d/transact conn {:tx-data data}))
+(pprint (:tx-data @tx))
+```
+```clojure
+(#datom [:tg/node-10533 :tg/entity true 9 true]
+ #datom [:tg/node-10533 :db/ident "bennet" 9 true]
+ #datom [:tg/node-10533 :type "family" 9 true]
+ #datom [:tg/node-10533 :name "Bennet" 9 true]
+ #datom [:tg/node-10533 :children :tg/node-10534 9 true]
+ #datom [:tg/node-10534 :tg/first :tg/node-10535 9 true]
+ #datom [:tg/node-10534 :tg/rest :tg/node-10536 9 true]
+ #datom [:tg/node-10535 :name "Jane" 9 true]
+ #datom [:tg/node-10536 :tg/first :tg/node-10537 9 true]
+ #datom [:tg/node-10536 :tg/rest :tg/node-10538 9 true]
+ #datom [:tg/node-10537 :name "Elizabeth" 9 true]
+ #datom [:tg/node-10538 :tg/first :tg/node-10539 9 true]
+ #datom [:tg/node-10538 :tg/rest :tg/node-10540 9 true]
+ #datom [:tg/node-10539 :name "Mary" 9 true]
+ #datom [:tg/node-10540 :tg/first :tg/node-10541 9 true]
+ #datom [:tg/node-10540 :tg/rest :tg/node-10542 9 true]
+ #datom [:tg/node-10541 :name "Catherine" 9 true]
+ #datom [:tg/node-10542 :tg/first :tg/node-10543 9 true]
+ #datom [:tg/node-10543 :name "Lydia" 9 true]
+ #datom [:tg/node-10534 :tg/contains :tg/node-10535 9 true]
+ #datom [:tg/node-10534 :tg/contains :tg/node-10537 9 true]
+ #datom [:tg/node-10534 :tg/contains :tg/node-10539 9 true]
+ #datom [:tg/node-10534 :tg/contains :tg/node-10541 9 true]
+ #datom [:tg/node-10534 :tg/contains :tg/node-10543 9 true])
+```
