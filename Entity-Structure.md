@@ -186,7 +186,7 @@ Allowing references across the data like this can form loops. These are detected
 ```clojure
 (def data [{:db/ident "family"
             :mother {:db/ident "mbennet" :name "Mrs Bennet" :daughter {:db/ident "kitty"}}
-            :child {:db/ident "kitty" :name "Catherine" :mother {:db/ident "mbennet"}}}])
+            :child {:db/ident "kitty" :name "Catherine" :parent {:db/ident "mbennet"}}}])
 (def tx (d/transact conn {:tx-data data}))
 (pprint (:tx-data @tx))
 ```
@@ -200,8 +200,10 @@ Allowing references across the data like this can form loops. These are detected
  #datom [:tg/node-10523 :db/ident "kitty" 7 true]
  #datom [:tg/node-10521 :child :tg/node-10523 7 true]
  #datom [:tg/node-10523 :name "Catherine" 7 true]
- #datom [:tg/node-10523 :mother :tg/node-10522 7 true])
+ #datom [:tg/node-10523 :parent :tg/node-10522 7 true])
 ```
+![Loop relationship between Catherine and Mrs Bennet](/threatgrid/asami/wiki/images/loop.png)
+
 This forms a loop between Mrs Bennet at `:tg/node-10522` and her daughter Catherine at `:tg/node-10523`. Without loop detection, trying to load either of these entities would loop forever. Loops can terminate at slightly different places, depending on where an object is encountered. We can see this depending on whether we load the entity for Mrs Bennet, Catherine, or the family:
 ```clojure
 => (d/entity (d/db conn) "family")
