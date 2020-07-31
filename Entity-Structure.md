@@ -344,3 +344,4 @@ A small example showing objects in an array is:
  #datom [:tg/node-10534 :tg/contains :tg/node-10541 9 true]
  #datom [:tg/node-10534 :tg/contains :tg/node-10543 9 true])
 ```
+![Family Structure](/threatgrid/asami/wiki/images/family.png)
