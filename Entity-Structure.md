@@ -146,6 +146,8 @@ The result creates node `:tg/node-10512` for Charles's home, and then re-uses th
  #datom [:tg/node-10513 :name "Jane" 5 true]
  #datom [:tg/node-10513 :home :tg/node-10512 5 true])
 ```
+![Entities with shared sub-object](/threatgrid/asami/wiki/images/shared.png)
+
 We can see these that this data is shared by both entities when we try to read them:
 ```clojure
 => (d/entity (d/db conn) "charles")
