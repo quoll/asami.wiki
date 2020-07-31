@@ -176,7 +176,9 @@ This refers to Anne's sister Catherine ([defined earlier](#nested-objects)) by d
  #datom [:tg/node-10516 :name "Anne" 6 true]
  #datom [:tg/node-10516 :sister :tg/node-10507 6 true])
 ```
-However, when loading Anne's details, we don't see the top-level entity nested. Instead, we will get a reference to that entity:
+![Graph showing Anne referencing her sister Catherine](/threatgrid/asami/wiki/images/top-level-ref.png)
+
+However, because Catherine is a top-level entity, when loading Anne's details we don't see the top-level entity nested. Instead, we will get a reference to that entity:
 ```clojure
 => (d/entity (d/db conn) "anne")
 {:name "Anne", :sister #:db{:ident "catherine"}}
