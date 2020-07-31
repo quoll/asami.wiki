@@ -56,6 +56,10 @@ The allocated node may differ, but the results should appear like this:
  #datom [:tg/node-10499 :name "Fitzwilliam" 1 true]
  #datom [:tg/node-10499 :home "Pemberley" 1 true])
 ```
+The graph of this full structure is then:
+
+![Fitzwilliam entity graph](/threatgrid/asami/wiki/images/fw-entity.png)
+
 ### Identifiers
 #### :db/ident
 Alternatively, a value may be specifically passed for `:db/ident`:
