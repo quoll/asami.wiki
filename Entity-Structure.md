@@ -112,6 +112,8 @@ The value of the `:home` attribute is an object will be assigned its own node. T
  #datom [:tg/node-10508 :town "Hunsford" 4 true]
  #datom [:tg/node-10508 :county "Kent" 4 true])
 ```
+![Nested entity graph](/threatgrid/asami/wiki/images/nested.png)
+
 Unlike the top-level entity, the sub-object does not have the `:tg/entity` property. Otherwise, sub-objects are encoded identically to top-level entities.
 
 ### Nested References
