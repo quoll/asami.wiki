@@ -31,7 +31,9 @@ The first step it to allocate a node for the object, for instance `:tg/node-1049
 :tg/node-10499 :home "Pemberley"
 ```
 The graph for this is very small.
-![Simple 3-node graph](/images/fw-simple.png)
+
+![Simple 3-node graph](/threatgrid/asami/wiki/images/fw-simple.png)
+
 Since an identifier was not provided, the system will also add a statement making the node its own identifier. Finally, a property called `:tg/entity` is added to indicate that the node is an entity. This makes it easy to distinguish entities from other nodes in the database.
 
 We can see all of this in action if we add the entity to a database and read back the datoms that were inserted, by inspecting the `:tx-data` field from the result (see [`transact`](https://github.com/threatgrid/asami/wiki/Asami-API#transact) for details):
