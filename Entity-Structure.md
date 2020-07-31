@@ -1,6 +1,8 @@
 # Overview
 Asami allow Clojure objects to be written to the graph and retrieved. These objects are referred to as _Entities_, to align with a similar concept in Datomic.
 
+This page discusses how these data structures are written to the database, so that users can understand how to query and modify them, and how to work within any limitations of the design.
+
 Entities may also have more complicated structures, containing nested elements. These include other objects or arrays. Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
 
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
@@ -28,6 +30,10 @@ The first step it to allocate a node for the object, for instance `:tg/node-1049
 :tg/node-10499 :name "Fitzwilliam"
 :tg/node-10499 :home "Pemberley"
 ```
+The graph for this is very small.
+
+![Simple 3-node graph](/threatgrid/asami/wiki/images/fw-simple.png)
+
 Since an identifier was not provided, the system will also add a statement making the node its own identifier. Finally, a property called `:tg/entity` is added to indicate that the node is an entity. This makes it easy to distinguish entities from other nodes in the database.
 
 We can see all of this in action if we add the entity to a database and read back the datoms that were inserted, by inspecting the `:tx-data` field from the result (see [`transact`](https://github.com/threatgrid/asami/wiki/Asami-API#transact) for details):
@@ -197,3 +203,14 @@ This forms a loop between Mrs Bennet at `:tg/node-10522` and her daughter Cather
 => (d/entity (d/db conn) "kitty")
 {:name "Catherine", :mother {:name "Mrs Bennet", :daughter {:name "Catherine"}}}
 ```
+## Arrays
+The other kind of structured data in an entity is an array. These are important both for storing multiple items for a single attribute, and for ordering items in a series.
+
+While a graph can encode multiple values for a single attribute, these have the semantics of a set, rather than an array. There are 2 ways in which this does not match the functionality of an array:
+- Order is not preserved.
+- Multiple items are lost (not true if a multi-graph is in use).
+
+Asami avoids these issues by storing a graph as a [linked list](https://en.wikipedia.org/wiki/Linked_list). However, this can make the searching the array difficult in a standard query, so extra statements are also added to make querying easier.
+
+### Simple Array
+When an array is encoded a node is created to represent the list. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/next` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/next` attribute is the end of the list.
