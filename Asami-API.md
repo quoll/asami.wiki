@@ -100,10 +100,12 @@ Entities can be assigned a `:db/id` value. If this is a negative number, then it
 Entities can be provided a `:db/ident` value of any type. This will be considered unique, and can be used to identify entities for updates in this and subsequent transactions. The `:db/ident` attribute is hidden when the object is exported as an entity.
 
 This function returns a future/delay object that will refer to a map containing the following:
-| `:db-before` |   database value before the transaction |
-| `:db-after`  |   database value after the transaction  |
-| `:tx-data`   |   sequence of datoms produced by the transaction |
-| `:tempids`   |   mapping of the temporary IDs in entities to the allocated nodes |
+| Key          | Description                           | 
+|--------------|---------------------------------------|
+| `:db-before` | database value before the transaction |
+| `:db-after`  | database value after the transaction  |
+| `:tx-data`   | sequence of datoms produced by the transaction |
+| `:tempids`   | mapping of the temporary IDs in entities to the allocated nodes |
 
 ### `entity`
 params: `db` `id`
