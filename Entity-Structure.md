@@ -19,7 +19,7 @@ The original purpose of Asami's entity implementation was to store and retrieve 
 - [Arrays](#arrays)
   * [Simple Array](#simple-array)
   * [Containership](#containership)
-  * [Zuko](#zuko)
+  * [A Note about Zuko](#a-note-about-zuko)
   * [Structures with Arrays](#structures-with-arrays)
 
 ## Basic Structure
@@ -269,7 +269,7 @@ The final structure looks like this:
 ```
 ![Complete Linked List structure](/threatgrid/asami/wiki/images/linked-list-full.png)
 
-#### Zuko
+#### A Note about Zuko
 Entity encoding and decoding is performed via the [Zuko](https://github.com/threatgrid/zuko) library. When Asami talks to this library, it uses the `:tg/rest` and `:tg/contains` attributes.
 
 Some other databases restrict attributes to a single data type, meaning that a different attribute is needed for each type of data to be stored in the list. This is managed by a pair of functions in the `NodeAPI` protocol in `zuko.node` called `data-attribute` and `container-attribute`. [Naga](https://github.com/threatgrid/naga) uses Zuko to build structures for [Datomic](https://www.datomic.com/on-prem.html) using the Zuko library, and it uses these functions to handle the various datatypes.
@@ -302,10 +302,10 @@ The array described above comes from:
 ```
 ![Entity with nested array](/threatgrid/asami/wiki/images/linked-list-entity.png)
 
-### Structuring
+### Structures and Queries
 All of the above can be nested arbitrarily, with objects and arrays being valid nested structures within any other object.
 
-A small example showing objects in an array is:
+The following is a set of objects describing the children in 3 separate families, the Bennets, the Bingleys, and the Fitzwilliams:
 ```clojure
 (def data [{:db/ident "bennet"
             :type "family"
@@ -314,10 +314,22 @@ A small example showing objects in an array is:
                        {:name "Elizabeth"}
                        {:name "Mary"}
                        {:name "Catherine"}
-                       {:name "Lydia"}]}])
+                       {:name "Lydia"}]}
+           {:db/ident "bingley"
+            :type "family"
+            :name "Bingley"
+            :children [{:name "Charles"}
+                       {:name "Caroline"}
+                       {:name "Louisa" :surname "Hurst"}]}
+           {:db/ident "fitzwilliam"
+            :type "family"
+            :name "Fitzwilliam"
+            :children [{:name "Catherine" :surname "de Bourgh"}
+                       {:name "Anne" :surname "Darcy"}]}])
 (def tx (d/transact conn {:tx-data data}))
 (pprint (:tx-data @tx))
 ```
+The listing is quite long, but included here so that the full structure can be referenced:
 ```clojure
 (#datom [:tg/node-10533 :tg/entity true 9 true]
  #datom [:tg/node-10533 :db/ident "bennet" 9 true]
@@ -342,6 +354,75 @@ A small example showing objects in an array is:
  #datom [:tg/node-10534 :tg/contains :tg/node-10537 9 true]
  #datom [:tg/node-10534 :tg/contains :tg/node-10539 9 true]
  #datom [:tg/node-10534 :tg/contains :tg/node-10541 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10543 9 true])
+ #datom [:tg/node-10534 :tg/contains :tg/node-10543 9 true]
+ #datom [:tg/node-10544 :tg/entity true 9 true]
+ #datom [:tg/node-10544 :db/ident "bingley" 9 true]
+ #datom [:tg/node-10544 :type "family" 9 true]
+ #datom [:tg/node-10544 :name "Bingley" 9 true]
+ #datom [:tg/node-10544 :children :tg/node-10545 9 true]
+ #datom [:tg/node-10545 :tg/first :tg/node-10546 9 true]
+ #datom [:tg/node-10545 :tg/rest :tg/node-10547 9 true]
+ #datom [:tg/node-10546 :name "Charles" 9 true]
+ #datom [:tg/node-10547 :tg/first :tg/node-10548 9 true]
+ #datom [:tg/node-10547 :tg/rest :tg/node-10549 9 true]
+ #datom [:tg/node-10548 :name "Caroline" 9 true]
+ #datom [:tg/node-10549 :tg/first :tg/node-10550 9 true]
+ #datom [:tg/node-10550 :name "Louisa" 9 true]
+ #datom [:tg/node-10550 :surname "Hurst" 9 true]
+ #datom [:tg/node-10545 :tg/contains :tg/node-10546 9 true]
+ #datom [:tg/node-10545 :tg/contains :tg/node-10548 9 true]
+ #datom [:tg/node-10545 :tg/contains :tg/node-10550 9 true]
+ #datom [:tg/node-10551 :tg/entity true 9 true]
+ #datom [:tg/node-10551 :db/ident "fitzwilliam" 9 true]
+ #datom [:tg/node-10551 :type "family" 9 true]
+ #datom [:tg/node-10551 :name "Fitzwilliam" 9 true]
+ #datom [:tg/node-10551 :children :tg/node-10552 9 true]
+ #datom [:tg/node-10552 :tg/first :tg/node-10553 9 true]
+ #datom [:tg/node-10552 :tg/rest :tg/node-10554 9 true]
+ #datom [:tg/node-10553 :name "Catherine" 9 true]
+ #datom [:tg/node-10553 :surname "de Bourgh" 9 true]
+ #datom [:tg/node-10554 :tg/first :tg/node-10555 9 true]
+ #datom [:tg/node-10555 :name "Anne" 9 true]
+ #datom [:tg/node-10555 :surname "Darcy" 9 true]
+ #datom [:tg/node-10552 :tg/contains :tg/node-10553 9 true]
+ #datom [:tg/node-10552 :tg/contains :tg/node-10555 9 true])
 ```
 ![Family Structure](/threatgrid/asami/wiki/images/family.png)
+
+Given this structure, which families have a child named Catherine?
+```clojure
+=> (def family-db (d/db conn))
+=> (d/q '[:find [?family-name ...]
+          :where [?family :name ?family-name]
+                 [?family :children ?children]
+                 [?children :tg/contains ?child]
+                 [?child :name "Catherine"]]
+        family-db)
+("Bennet" "Fitzwilliam")
+```
+If the idents of those families are chosen instead, then the family entities can be retrieved:
+```clojure
+(map #(d/entity family-db %)
+     (d/q '[:find [?family-ident ...]
+            :where [?family :db/ident ?family-ident]
+                   [?family :children ?children]
+                   [?children :tg/contains ?child]
+                   [?child :name "Catherine"]]
+          family-db))
+```
+Which extracts the entities for each family:
+```clojure
+({:type "family",
+  :name "Bennet",
+  :children
+  ({:name "Jane"}
+   {:name "Elizabeth"}
+   {:name "Mary"}
+   {:name "Catherine"}
+   {:name "Lydia"})}
+ {:type "family",
+  :name "Fitzwilliam",
+  :children
+  ({:name "Catherine", :surname "de Bourgh"}
+   {:name "Anne", :surname "Darcy"})})
+```
