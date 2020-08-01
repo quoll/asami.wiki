@@ -6,7 +6,7 @@ This page discusses how these data structures are written to the database, so th
 Entities may also have more complicated structures, containing nested elements. These include other objects or arrays. Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
 
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
-
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Thomson-PP14.jpg/440px-Thomson-PP14.jpg" alt="Elizabeth and Fitzwilliam" align="right"/>
 - [Basic Structure](#basic-structure)
   * [Identifiers](#identifiers)
   * [:db/ident](#dbident)
