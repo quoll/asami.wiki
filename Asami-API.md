@@ -1,8 +1,6 @@
-# Introduction to Asami
+# API Introduction
 
-Asami is a simple in-memory graph database. It was initially built as an in-memory graph for Naga, but now exists in it's own project. The principal API is in `asami.core`.
-
-Asami is still under development.
+Asami is a simple in-memory graph database. It was initially built as an internal component of [Naga](https://github.com/threatgrid/naga), but now exists in its own project. The principal API is in `asami.core`.
 
 ## asami.core
 The `asami.core` namespace is where the main APIs for interacting with Asami are found. These attempt to be similar to Datomic, though not identical.
