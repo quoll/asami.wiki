@@ -274,7 +274,7 @@ The final structure looks like this:
 #### A Note about Zuko
 All of the functionality of encoding and decoding Entities is performed via an external library called [Zuko](https://github.com/threatgrid/zuko). Along with Asami, Zuko was initially developed as a part of the [Naga rules engine](https://github.com/threatgrid/naga). Zuko is split out independently from Asami to provide functionality that Asami needs, but that is also needed for other applications that don't need the Asami database.
 
-The structures described on this page form part of the documentation to Zuko. This document applies to integrations with other databases with one important exception.
+The structures described on this page form part of the documentation to Zuko. This document also applies to integrations with other databases with one important exception.
 
 Some databases, such as [Datomic](https://www.datomic.com/on-prem.html), require that all attributes refer only to a specific data type. This makes it impossible for a single attributes like `:tg/first` or `:tg/contains` to refer to any arbitrary type of array entry. If the array contains numbers, then a different pair of attributes will be needed. Similarly, if the array contains other entities, a pair of attributes that can refer to entities will be needed. This extends to requiring a pair of properties for every datatype supported by the database.
 
