@@ -14,13 +14,15 @@ The original purpose of Asami's entity implementation was to store and retrieve 
 - [Nested Objects](#nested-objects)
 - [Nested References](#nested-references)
 - [Top Level Entity References](#top-level-entity-references)
-- [Loops](#loops)
+- [Structural Loops](#structural-loops)
 
 - [Arrays](#arrays)
   * [Simple Array](#simple-array)
   * [Containership](#containership)
   * [A Note about Zuko](#a-note-about-zuko)
   * [Structures with Arrays](#structures-with-arrays)
+
+- [Structures and Queries](#structures-and-queries)
 
 ## Basic Structure
 Asami breaks entities up into _datoms_ (tuples containing an _entity/attribute/value_) which are then stored in the graph.
@@ -189,7 +191,7 @@ However, because Catherine is a top-level entity, when loading Anne's details we
 => (d/entity (d/db conn) "anne")
 {:name "Anne", :sister #:db{:ident "catherine"}}
 ```
-### Loops
+### Structural Loops
 Allowing references across the data like this can form loops. These are detected, and an object will not be re-loaded. For instance, in the following definition, Catherine is Mrs Bennet's daughter, and Mrs Bennet is Catherine's mother:
 ```clojure
 (def data [{:db/ident "family"
