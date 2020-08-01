@@ -230,10 +230,10 @@ While a graph can encode multiple values for a single attribute, these have the 
 - Order is not preserved.
 - Multiple items are lost (not true if a multi-graph is in use).
 
-Asami avoids these issues by storing a graph as a [linked list](https://en.wikipedia.org/wiki/Linked_list). However, this can make the searching the array difficult in a standard query, so extra statements are also added to make querying easier.
+Asami avoids these issues by storing an array as a [linked list](https://en.wikipedia.org/wiki/Linked_list). However, this can make searching the array difficult in a standard query, so extra statements are also added to make querying easier.
 
 ### Simple Array
-When an array is encoded, a node is created to represent the list for that array. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/next` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/next` attribute is the end of the list, often called the list's _tail_.
+When an array is encoded, a node is created to represent the list for that array. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/rest` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/rest` attribute is the end of the list, often called the list's _tail_.
 
 ![Nodes forming a Linked List](/threatgrid/asami/wiki/images/linked-list.png)
 
@@ -272,9 +272,26 @@ The final structure looks like this:
 ![Complete Linked List structure](/threatgrid/asami/wiki/images/linked-list-full.png)
 
 #### A Note about Zuko
-Entity encoding and decoding is performed via the [Zuko](https://github.com/threatgrid/zuko) library. When Asami talks to this library, it uses the `:tg/rest` and `:tg/contains` attributes.
+All of the functionality of encoding and decoding Entities is performed via an external library called [Zuko](https://github.com/threatgrid/zuko). Along with Asami, Zuko was initially developed as a part of the [Naga rules engine](https://github.com/threatgrid/naga). Zuko is split out independently from Asami to provide functionality that Asami needs, but that is also needed for other applications that don't need the Asami database.
 
-Some other databases restrict attributes to a single data type, meaning that a different attribute is needed for each type of data to be stored in the list. This is managed by a pair of functions in the `NodeAPI` protocol in `zuko.node` called `data-attribute` and `container-attribute`. [Naga](https://github.com/threatgrid/naga) uses Zuko to build structures for [Datomic](https://www.datomic.com/on-prem.html) using the Zuko library, and it uses these functions to handle the various datatypes.
+The structures described on this page form part of the documentation to Zuko. This document applies to integrations with other databases with one important exception.
+
+Some databases, such as [Datomic](https://www.datomic.com/on-prem.html), require that all attributes refer only to a specific data type. This makes it impossible for a single attributes like `:tg/first` or `:tg/contains` to refer to any arbitrary type of array entry. If the array contains numbers, then a different pair of attributes will be needed. Similarly, if the array contains other entities, a pair of attributes that can refer to entities will be needed. This extends to requiring a pair of properties for every datatype supported by the database.
+
+Naga's Datomic integration declares the following attributes for Zuko to use:
+| Datatype | Linked list property | Containership property |
+|----------|:--------------------:|:----------------------:|
+| entity   | `:tg/first`          | `:tg/contains`         |
+| string   | `:tg/first-s`        | `:tg/contains-s`       |
+| boolean  | `:tg/first-b`        | `:tg/contains-b`       |
+| long     | `:tg/first-l`        | `:tg/contains-l`       |
+| bigint   | `:tg/first-bi`       | `:tg/contains-bi`      |
+| float    | `:tg/first-f`        | `:tg/contains-f`       |
+| double   | `:tg/first-d`        | `:tg/contains-d`       |
+| bigdec   | `:tg/first-bd`       | `:tg/contains-bd`      |
+| instant  | `:tg/first-dt`       | `:tg/contains-dt`      |
+| uuid     | `:tg/first-uu`       | `:tg/contains-uu`      |
+| uri      | `:tg/first-u`        | `:tg/contains-u`       |
 
 ### Structures With Arrays
 Arrays are not encoded directly, but only as a nested structure within an entity.
