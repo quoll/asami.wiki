@@ -280,7 +280,7 @@ Some databases, such as [Datomic](https://www.datomic.com/on-prem.html), require
 
 Naga's Datomic integration declares the following attributes for Zuko to use:
 | Datatype | Linked list property | Containership property |
-|----------|:--------------------:|:----------------------:|
+|----------|----------------------|------------------------|
 | entity   | `:tg/first`          | `:tg/contains`         |
 | string   | `:tg/first-s`        | `:tg/contains-s`       |
 | boolean  | `:tg/first-b`        | `:tg/contains-b`       |
