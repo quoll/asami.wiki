@@ -232,7 +232,7 @@ While a graph can encode multiple values for a single attribute, these have the 
 
 Asami avoids these issues by storing an array as a [linked list](https://en.wikipedia.org/wiki/Linked_list). However, this can make searching the array difficult in a standard query, so extra statements are also added to make querying easier.
 
-Creating and appending to arrays is discussed in the [Transactions page](https://github.com/threatgrid/asami/wiki/Transactions).
+Creating arrays is discussed in the [Transactions](https://github.com/threatgrid/asami/wiki/Transactions) page, while appending to arrays appears in the [Append Annotation](https://github.com/threatgrid/asami/wiki/Transactions#append-annotation) section.
 
 ### Simple Array
 When an array is encoded, a node is created to represent the list for that array. This node forms the _head_ of the linked list. It then contains an attribute of `:tg/rest` which refers to the next node in the list. Nodes are daisy-chained together, one for each element of the list. The first node without a `:tg/rest` attribute is the end of the list, often called the list's _tail_.
@@ -251,8 +251,6 @@ The values for this list are then linked to each node by the `:tg/first` attribu
 ```
 
 ![Linked List with strings](/threatgrid/asami/wiki/images/linked-list-data.png)
-
-
 
 ### Containership
 Asami also adds extra statements to make it easier to find all of the elements in a list while querying. The first node that represents the list is linked to each value in the list by the `:tg/contains` attribute.
