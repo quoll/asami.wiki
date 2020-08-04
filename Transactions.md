@@ -219,29 +219,44 @@ This can be shown with some simple entities:
            {:db/ident "liz" :name "Lizzy" :home "Longbourn"}])
 (def tx (d/transact conn {:tx-data data}))
 ```
-The first entity should be named "Fitzwilliam", but loading this data only adds to the entity, and does not replace it. Right now, entities do not show multiple values for an attribute as they are extracted as key/value pairs for a map, so we should query for the names on this entity:
+The first entity should be named "Fitzwilliam", but loading this data only adds to the entity, and does not replace it. Entities represent multiple values for an attribute as a set of values since each attribute is only allowed to appear once.
+
+To see the raw data, we can query for the names on this entity:
 ```clojure
 (d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+(d/entity (d/db conn) "will")
 (def tx (d/transact conn {:tx-data [{:db/ident "will" :name "Fitzwilliam"}]}))
 (d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "will"]] (d/db conn))
+(d/entity (d/db conn) "will")
 ```
-The first query shows names of: `("William")`
+The first query and entity show:
 
-While the second query shows: `("William" "Fitzwilliam")`
+`("William")`
 
-Extracting this as an entity will attempt to load both names, with only one appearing in the result.
+`{:name "William", :home "Pemberley"}`
 
-Asami provides an annotation to uploads to indicate that an attribute is to be updated. This is done by appending the quote character (`'`) to the attribute name. Using this, we can repeat the above operation to update Lizzy's name to Elizabeth.
+While the second and entity show:
+
+`("William" "Fitzwilliam")`
+
+`{:name #{"William" "Fitzwilliam"}, :home "Pemberley"}`
+
+We often want to update an attribute, rather than insert an additional value. To accomplish this, Asami accepts an annotation to uploads to indicate that an attribute is to be updated. This is done by appending the quote character (`'`) to the attribute name. Using this, we can repeat the above operation to update Lizzy's name to Elizabeth.
 ```clojure
 (d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "liz"]] (d/db conn))
 (def tx (d/transact conn {:tx-data [{:db/ident "liz" :name' "Elizabeth"}]}))
 (d/q '[:find [?n ...] :where [?p :name ?n] [?p :db/ident "liz"]] (d/db conn))
+(d/entity (d/db conn) "liz")
 ```
 Note how the transacted data has an attribute of `:name'` rather than `:name`.
 
 The first query shows names of: `("Lizzy")`
 
 The second query shows: `("Elizabeth")`
+
+Retrieving the entity shows that is still only a single name:
+
+`{:home "Longbourn", :name "Elizabeth"}`
 
 Multiple fields may be loaded at once. Those which are annotated with a quote will be replaced, while all others are simply inserted.
 
@@ -279,3 +294,7 @@ We can see the operations that made this change:
 We can see that the first 2 statements remove the existing values for the `:name` attribute, and then replace them with the new value (which happened to match one of the previous values).
 
 We can also see that the `:income` attribute was added normally with no existing statements to be removed.
+
+## Append Annotation
+A second form of update annotation is also provided for modifying an [arrays in an entity](https://github.com/threatgrid/asami/wiki/Entity-Structure#arrays). This annotation is called an _Appending Annotation_ and is done by adding the `+` character to the end of the attribute.
+
