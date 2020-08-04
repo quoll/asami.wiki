@@ -310,7 +310,7 @@ This results in an entity of:
 
 `{:name "Jane", :sisters #{["Elizabeth" "Mary" "Catherine"] "Lydia"}}`
 
-Note that the `:sisters` attribute is a set of 2 values: the list of 3 strings, and a single string. Similarly, using the `'` annotation would replace the array with the single string.
+This is almost certainly not what is wanted. Note that the `:sisters` attribute is a set of 2 values: the list of 3 strings, and a single string. Similarly, using the `'` annotation would replace the array with the single string.
 
 To add Lydia to the array, we need the `+` annotation. We can try this for Mary:
 
@@ -324,3 +324,36 @@ To add Lydia to the array, we need the `+` annotation. We can try this for Mary:
 This creates Mary with 3 sisters, and then updates the array to include Lydia. Retrieving this modified entity gives:
 
 `{:name "Mary", :sisters ("Jane" "Elizabeth" "Catherine" "Lydia")}`
+
+## Annotation Rationale
+Being an open world model, Asami is trying to allow flexibility and avoid prescribing how structures must exist. At the same time, Asami is trying to sensibly convert flexible data found in the graph to return entities.
+
+One approach to avoiding the use of annotations is to introduce a schema. This is already used by other databases which are explicitly built for this model. A schema needs to be read from the database at least once, and requires extra validation of data. Schemas also:
+
+- Allow greater scope for data validation _(pro)_
+- Permit inferencing for insert and update operations _(pro)_
+- Restrict type flexibility (attributes can only refer to one data type) _(con)_
+- Require 2 transactions for new attributes (one to update the schema, one to use the attribute) _(con)_
+- Restrict attributes to a limited set (do not permit reified attributes) _(con)_
+
+There are benefits and detriments to using a schema. Like RDF, Asami is schemaless.
+
+One outcome of this choice is the need for these annotations. They allow the used to specify exactly how they want to update an entity, rather than using heuristics to choose.
+
+Consider an attribute of `:friends`, and the possible ways it might appear in an attribute:
+
+`{:name "Kristy" :friends ["Claudia" "Mary"]}`
+
+If a new friend of "Stacey" is to be added, then possible approaches are:
+
+- Append "Stacey" to the array.
+- Replace the array with a single value of "Stacey".
+- Assume that the first array is a group of friends, and Stacey will be in a new group. This may be single or an array.
+
+The first one is the most likely to be correct, but there may be cases where it is not. More confusingly, a single value would be treated differently if there was no prior value for the `:friends` attribute, making the behavior inconsistent and state dependent.
+
+By providing annotations, the user makes these choices explicitly:
+
+- `{:friends  "Kristy"}` means that a new `:friends` attribute is added, even if one already exists.
+- `{:friends' "Kristy"}` means that any existing values for the `:friends` attribute will be removed, and replaced with `"Kristy"`.
+- `{:friends+ "Kristy"}` means that the `:friends` attribute is an array, and `"Kristy"` will be appended. If no such array exists, then one is created.
