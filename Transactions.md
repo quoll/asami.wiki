@@ -11,6 +11,8 @@
   * [:tempids](#tempids)
 - [Entity Updates](#entity-updates)
   * [Replacement Annotations](#replacement-annotations)
+  * [Append Annotation](#append-annotation)
+  * [Annotation Rationale](#annotation-rationale)
 
 Transactions are the mechanism for modifying a database. No previous versions of the database are modified. Instead a new database is created with the changes incorporated. Both the old and the new databases share the majority of their data, so this process is fast and efficient in storage.
 
