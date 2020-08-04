@@ -298,3 +298,29 @@ We can also see that the `:income` attribute was added normally with no existing
 ## Append Annotation
 A second form of update annotation is also provided for modifying an [arrays in an entity](https://github.com/threatgrid/asami/wiki/Entity-Structure#arrays). This annotation is called an _Appending Annotation_ and is done by adding the `+` character to the end of the attribute.
 
+If an attribute refers to an array, then this is a single value (which just happens to contain multiple values). Adding another value for that attribute will create multiple attributes for the entity, and not add to the array. If Lydia was not mentioned after eloping, then we could try to add her as an additional sister:
+```clojure
+(def data [{:db/ident "jane" :name "Jane" :sisters ["Elizabeth" "Mary" "Catherine"]}])
+(def tx (d/transact conn {:tx-data data}))
+(def data [{:db/ident "jane" :sisters "Lydia"}])
+(def tx (d/transact conn {:tx-data data}))
+(d/entity (d/db conn) "jane")
+```
+This results in an entity of:
+
+`{:name "Jane", :sisters #{["Elizabeth" "Mary" "Catherine"] "Lydia"}}`
+
+Note that the `:sisters` attribute is a set of 2 values: the list of 3 strings, and a single string. Similarly, using the `'` annotation would replace the array with the single string.
+
+To add Lydia to the array, we need the `+` annotation. We can try this for Mary:
+
+```clojure
+(def data [{:db/ident "mary" :name "Mary" :sisters ["Jane" "Elizabeth" "Catherine"]}])
+(def tx (d/transact conn {:tx-data data}))
+(def data [{:db/ident "mary" :sisters+ "Lydia"}])
+(def tx (d/transact conn {:tx-data data}))
+(d/entity (d/db conn) "mary")
+```
+This creates Mary with 3 sisters, and then updates the array to include Lydia. Retrieving this modified entity gives:
+
+`{:name "Mary", :sisters ("Jane" "Elizabeth" "Catherine" "Lydia")}`
