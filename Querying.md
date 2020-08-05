@@ -207,7 +207,7 @@ or-constraint      := '(or' constraint+ ')'
 and-constraint     := '(and' constraint+ ')'
 not-constraint     := '(not' constraint+ ')'
 filter-constraint  := '[(' predicate arg* ')]'
-pattern-constraint := '[' element element element ']'
+pattern-constraint := '[' element [element [element]] ']'
 binding            := '[(' arg arg+ ')' variable ']'
 element            := variable | scalar-value
 arg                := variable | scalar-value | symbol
@@ -227,7 +227,7 @@ In practice, this is done by selecting every set of allowed values, and removing
 These form a pattern which will be matched against the default graph. The graph is made up of tuples which describe an "edge" as a connection between two nodes:
 _node_ _edge-label_ _node_
 
-Pattern constraints have 3 elements which are either scalar values or variables. The constraint will match to every tuple in the graph that has the same scalar values in the same positions. The result is the variables being bound to the values in the other positions for each matching tuple.
+Pattern constraints have up to 3 elements which are either scalar values or variables. The constraint will match to every tuple in the graph that has the same scalar values in the same positions. The result is the variables of the constraint being bound to the values in the matching positions for each matching tuple.
 
 **Example:**
 A graph has the following tuples:
@@ -268,15 +268,35 @@ The result is that `?p` and `?name` both get bindings:
 
 Notice how these bindings appear in pairs. When `?p` is `:anne`, then `?name` is `"Anne"`. When `?p` changes, then so must `?name`. In this way, each binding forms a set.
 
-There are 2 special types of bindings that can be created by a pattern constraint: an empty binding, and a universal binding.
+##### Unlabeled Variables
+The `_` symbol can be used in a pattern constraint to indicate a position where the result is "don't care". It acts the same as a variable, but the result is ignored.
+
+##### Shortened Pattern Constraint
+If a pattern constraint has fewer than 3 elements, then this is the equivalent to a full 3-element constraint where the remaining elements are `_`. The following two constraints are exactly equivalent:
+```clojure
+[?e :tg/entity]
+[?e :tg/entity _]
+```
+This indicates that the first position binds values to the variable `?e`, while the second must match `:tg/entity`. The third position can be anything.
+
+Similarly, the following 2 patterns are identical:
+```clojure
+[?e]
+[?e _ _]
+```
+This will return every value that forms the start of an edge in the graph.
+
+There are also 2 special types of bindings that can be created by a pattern constraint: an empty binding, and a universal binding.
 
 ##### Empty Bindings
-The empty bindings occurs when no tuples match. For instance, the binding `[?p :type :dog]` results in: `[]`.
+The empty bindings occurs when no tuples match. For instance, the binding `[?p :type :dog]` results in the empty seq: `[]`.
 
 Once an empty bindings appears in a conjunctive join expression, then the total result will be empty.
 
 ##### Universal Bindings
 The universal bindings occurs when a pattern matches without any variables being bound. For instance `[:ziggy :name "Ziggy"]` matches exactly one tuple. This creates a single valid binding, despite no variables appearing: `[[]]`
+
+This value is a seq that is not empty, despite not containing any data.
 
 A conjunctive join of any expression to a universal binding is itself, meaning that a join to a conjunctive binding is an identity operation.
 
