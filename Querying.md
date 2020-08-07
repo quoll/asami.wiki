@@ -209,8 +209,9 @@ or-constraint      := '(or' constraint+ ')'
 and-constraint     := '(and' constraint+ ')'
 not-constraint     := '(not' constraint+ ')'
 filter-constraint  := '[(' predicate arg* ')]'
-pattern-constraint := '[' element [element [element]] ']'
+pattern-constraint := '[' element [attribute-element [element]] ']'
 binding            := '[(' arg arg+ ')' variable ']'
+attribute-element  := element[ '*' | '+' ]
 element            := variable | scalar-value
 arg                := variable | scalar-value | symbol
 scalar-value       := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
@@ -269,6 +270,39 @@ The result is that `?p` and `?name` both get bindings:
 `[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"] [?p = :ziggy, ?name = "Ziggy"]]`
 
 Notice how these bindings appear in pairs. When `?p` is `:anne`, then `?name` is `"Anne"`. When `?p` changes, then so must `?name`. In this way, each binding forms a set.
+
+#### Transitive Attributes
+Attributes (also called _Properties_, _Predicates_, or _Edges_) can refer to relationships between entities that are _transitive_. An example of a transitive relationship is _"is smaller than"_. So if a mouse is smaller than a cat, and a cat is smaller than a goat, then the mouse is smaller than a goat. Similarly, if the goat is smaller than an elephant, then so is the mouse and the cat.
+
+We can see this with some simple data:
+```clojure
+(def data
+  [{:db/id -1 :name "Washington Monument"}
+   {:db/id -2 :name "National Mall"}
+   {:db/id -3 :name "Washington, DC"}
+   {:db/id -4 :name "USA"}
+   {:db/id -5 :name "Earth"}
+   {:db/id -6 :name "Solar System"}
+   {:db/id -7 :name "Orion-Cygnus Arm"}
+   {:db/id -8 :name "Milky Way Galaxy"}
+   [:db/add -1 :is-in -2]
+   [:db/add -2 :is-in -3]
+   [:db/add -3 :is-in -4]
+   [:db/add -4 :is-in -5]
+   [:db/add -5 :is-in -6]
+   [:db/add -6 :is-in -7]
+   [:db/add -7 :is-in -8]])
+```
+We can see what "Washington Monument" is in:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in ?e2] [?e2 :name ?name]] (d/db conn))
+("National Mall")
+```
+We can also follow that property transitively by appending the `:is-in` property with a `*` character:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in* ?e2] [?e2 :name ?name]] (d/db conn))
+("National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+```
 
 ##### Unlabeled Variables
 The `_` symbol can be used in a pattern constraint to indicate a position where the result is "don't care". It acts the same as a variable, but the result is ignored.
