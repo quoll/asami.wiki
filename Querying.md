@@ -12,6 +12,7 @@
 - [Where Clause](#where-clause)
   * [Where Clause Description](#where-clause-description)
   * [Pattern Constraint](#pattern-constraint)
+    - [Transitive Attributes](#transitive-attributes)
     - [Unlabeled Variables](#unlabeled-variables)
     - [Shortened Pattern Constraint](#shortened-pattern-constraint)
     - [Empty Bindings](#empty-bindings)
