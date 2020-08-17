@@ -9,7 +9,7 @@ Many of these pages provide example code, but require some preliminary setup bef
 
 A copy/paste template that may be useful in a repl is:
 ```clojure
-(require '[asami.core :as d :refer [transact q])
+(require '[asami.core :as d :refer [transact q]])
 (def db-uri "asami:mem://dbname")
 (d/create-database db-uri)
 (def conn (d/connect db-uri))
