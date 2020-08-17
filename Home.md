@@ -15,5 +15,5 @@ A copy/paste template that may be useful in a repl is:
 (def conn (d/connect db-uri))
 
 (def data [{}])
-(transact conn {:tx-data data})
+(def t (transact conn {:tx-data data}))
 ```
