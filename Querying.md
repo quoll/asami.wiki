@@ -25,6 +25,7 @@
   * [Filter Constraint](#filter-constraint)
   * [Binding](#binding)
 - [Examples](#examples)
+- [Query Planning](#query-planning)
 
 # Query Structure
 
@@ -206,22 +207,23 @@ This can be changed to group the children by parent if the `?parent` variable is
 This clause starts with the keyword `:where` followed by the constraints of a query. If using the map form, then use the key `:where` with the elements in a sequence.
 
 ```
-with-clause        := ':where' (constraint | binding)+
-constraint         := pattern-constraint | or-constraint | and-constraint | not-constraint | filter-constraint
-or-constraint      := '(or' constraint+ ')'
-and-constraint     := '(and' constraint+ ')'
-not-constraint     := '(not' constraint+ ')'
-filter-constraint  := '[(' predicate arg* ')]'
-pattern-constraint := '[' element [attribute-element [element]] ']'
-binding            := '[(' arg arg+ ')' variable ']'
-attribute-element  := element[ '*' | '+' ]
-element            := variable | scalar-value
-arg                := variable | scalar-value | symbol
-scalar-value       := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
-keyword            := ':' [label '/'] label
-symbol             := [label '/'] label
-label              := [ [a-zA-Z_-.?*!] ] [a-zA-Z0-9_-.?*!]*       (note: not the quote character)
-variable           := '?'[A-Za-z0-9-_*]+                          (a symbol starting with ?)
+with-clause         := ':where' (constraint | binding)+
+constraint          := pattern-constraint | or-constraint | and-constraint | not-constraint | optional-constraint | filter-constraint
+or-constraint       := '(or' constraint+ ')'
+and-constraint      := '(and' constraint+ ')'
+not-constraint      := '(not' constraint+ ')'
+optional-constraint := '(optional' constraint+ ')'
+filter-constraint   := '[(' predicate arg* ')]'
+pattern-constraint  := '[' element [attribute-element [element]] ']'
+binding             := '[(' arg arg+ ')' variable ']'
+attribute-element   := element[ '*' | '+' ]
+element             := variable | scalar-value
+arg                 := variable | scalar-value | symbol
+scalar-value        := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
+keyword             := ':' [label '/'] label
+symbol              := [label '/'] label
+label               := [ [a-zA-Z_-.?*!] ] [a-zA-Z0-9_-.?*!]*       (note: not the quote character)
+variable            := '?'[A-Za-z0-9-_*]+                          (a symbol starting with ?)
 ```
 
 ### Where Clause Description
@@ -350,7 +352,7 @@ Alternatively, the entity/value ends of the constraint can be defined earlier in
  [:neighbor "Milky Way Galaxy"])
 ```
 
-However, if the order is enforced (using the `:user` query planner) to ensure that the transitive attribute is evaluated last, then full paths are returned:
+However, if the order is enforced (using the `:user` [query planner](#query-planning)) to ensure that the transitive attribute is evaluated last, then full paths are returned:
 ```clojure
 => (d/q '[:find ?a ?name :where [?e :name "Falls Church"][?e2 :name ?name][?e ?a* ?e2]] (d/db conn) :planner :user)
 ([[:neighbor :neighbor :is-in :is-in :is-in :is-in] "Orion-Cygnus Arm"]
@@ -587,4 +589,21 @@ _OPTIONAL constraint_. What are the movies released in 1995, and their sequels, 
 ```clojure
 => (q '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db)
 (["Toy Story" "Toy Story 2"] ["Sense and Sensibility" nil] ["Johnny Mnemonic" nil])
+```
+
+## Query Planning
+By default, Asami will try to determine the best order to execute constraint, in order to minimize process time and memory. This is based on both the structure of the query, and the contents of the storage. However, there are occasions when a query may execute in an unexpected order.
+
+In order to see the execution strategy of a query, use the `show-plan` function. This accepts identical parameters to the `q` query function:
+
+```clojure
+=>  (d/show-plan '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db)
+{:plan ([?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel]) [?m :movie/title ?name])}
+```
+The returned value is structured Clojure data.
+
+The plan can be overridden by providing an option to select the `:user` planner:
+```clojure
+=>  (d/show-plan '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db :planner :user)
+{:plan ([?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel]))}
 ```
