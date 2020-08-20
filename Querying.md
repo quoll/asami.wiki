@@ -13,6 +13,7 @@
   * [Where Clause Description](#where-clause-description)
   * [Pattern Constraint](#pattern-constraint)
     - [Transitive Attributes](#transitive-attributes)
+    - [Path Querying](#path-querying)
     - [Unlabeled Variables](#unlabeled-variables)
     - [Shortened Pattern Constraint](#shortened-pattern-constraint)
     - [Empty Bindings](#empty-bindings)
@@ -287,23 +288,78 @@ We can see this with some simple data:
    {:db/id -6 :name "Solar System"}
    {:db/id -7 :name "Orion-Cygnus Arm"}
    {:db/id -8 :name "Milky Way Galaxy"}
+   {:db/id -9 :db/ident 9 :name "Arlington"}
+   {:db/id -10 :db/ident 10 :name "Falls Church"}
    [:db/add -1 :is-in -2]
    [:db/add -2 :is-in -3]
    [:db/add -3 :is-in -4]
    [:db/add -4 :is-in -5]
    [:db/add -5 :is-in -6]
    [:db/add -6 :is-in -7]
-   [:db/add -7 :is-in -8]])
+   [:db/add -7 :is-in -8]
+   [:db/add -9 :neighbor -3]
+   [:db/add -10 :neighbor -9]])
 ```
 We can see what "Washington Monument" is in:
 ```clojure
 => (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in ?e2] [?e2 :name ?name]] (d/db conn))
 ("National Mall")
 ```
-We can also follow that property transitively by appending the `:is-in` property with a `*` character:
+We can also follow that attribute transitively by appending the `:is-in` attribute with a `+` character:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in+ ?e2] [?e2 :name ?name]] (d/db conn))
+("National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+```
+
+To see everything starting at the Washington Monument, we want to follow the `:is-in` attribute zero steps or more. This is done by appending a `*` character to the attribute:
 ```clojure
 => (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in* ?e2] [?e2 :name ?name]] (d/db conn))
-("National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+("Washington Monument" "National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+```
+
+We may also want want to follow any kind of attribute. To do this, use a variable attribute:
+
+```clojure
+=> (d/q '[:find ?name :where [?e :name "Falls Church"][?e ?a* ?e2][?e2 :name ?name]] (d/db conn))
+(["Falls Church"] ["Arlington"] ["Solar System"] ["Washington, DC"] ["USA"] ["Orion-Cygnus Arm"] ["Earth"] ["Milky Way Galaxy"])
+```
+
+#### Path Querying
+
+As a special case, if you know 2 specific nodes in the system, you can ask for the path between them.
+```clojure
+=> (d/q '[:find ?e . :where [?e :name "Falls Church"]] (d/db conn))
+:tg/node-10736
+=> (d/q '[:find ?e . :where [?e :name "Falls Church"]] (d/db conn))
+:tg/node-10734
+=> (d/q '[:find ?a . :where [:tg/node-10736 ?a+ :tg/node-10734]] (d/db conn))
+[:neighbor :neighbor :is-in :is-in :is-in :is-in :is-in]
+```
+Notice that this is a single binding value that contains a vector value!
+
+Alternatively, the entity/value ends of the constraint can be defined earlier in the query, but this is not necessarily guaranteed without specifying the order of operations. Typically, if both ends of the transitive constraint are not bound, then only the first step will be returned:
+```clojure
+=> (d/q '[:find ?a ?name :where [?e :name "Falls Church"][?e2 :name ?name][?e ?a* ?e2]] (d/db conn))
+([nil "Falls Church"]
+ [:neighbor "Arlington"]
+ [:neighbor "Solar System"]
+ [:neighbor "Washington, DC"]
+ [:neighbor "USA"]
+ [:neighbor "Orion-Cygnus Arm"]
+ [:neighbor "Earth"]
+ [:neighbor "Milky Way Galaxy"])
+```
+
+However, if the order is enforced (using the `:user` query planner) to ensure that the transitive attribute is evaluated last, then full paths are returned:
+```clojure
+=> (d/q '[:find ?a ?name :where [?e :name "Falls Church"][?e2 :name ?name][?e ?a* ?e2]] (d/db conn) :planner :user)
+([[:neighbor :neighbor :is-in :is-in :is-in :is-in] "Orion-Cygnus Arm"]
+ [[:neighbor :neighbor :is-in :is-in :is-in] "Solar System"]
+ [[:neighbor :neighbor :is-in :is-in] "Earth"]
+ [[:neighbor :neighbor] "Washington, DC"]
+ [[:neighbor :neighbor :is-in] "USA"]
+ [[:neighbor :neighbor :is-in :is-in :is-in :is-in :is-in] "Milky Way Galaxy"]
+ [[:neighbor] "Arlington"])
 ```
 
 ##### Unlabeled Variables
@@ -472,12 +528,13 @@ Start by loading some example movie data:
                     :movie/release-year 1995}
                    {:movie/title "Toy Story"
                     :movie/genre "animation/adventure/comedy"
-                    :movie/release-year 1995}
+                    :movie/release-year 1995
+                    :movie/sequel "Toy Story 2"}
                    {:movie/title "Sense and Sensibility"
                     :movie/genre "drama/romance"
                     :movie/release-year 1995}])
 
-(d/transact conn {:tx-data first-movies})
+@(d/transact conn {:tx-data first-movies})  ;; dereference with @ to ensure the transaction completes
 (def db (d/db conn))
 ```
 _Simple pattern constraints_. Get the names of movies released in 1995:
@@ -525,4 +582,9 @@ _NOT constraint, Map form_. 1985 wasn't a very funny year. What are the comedies
                 (not [?m :movie/release-year 1985])]}
       db #"comedy")
 ("Toy Story")
+```
+_OPTIONAL constraint_. What are the movies released in 1995, and their sequels, if they have one:
+```clojure
+=> (q '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db)
+(["Toy Story" "Toy Story 2"] ["Sense and Sensibility" nil] ["Johnny Mnemonic" nil])
 ```
