@@ -19,6 +19,7 @@ The `asami.core` namespace is where the main APIs for interacting with Asami are
 - [transact](#transact)
 - [entity](#entity)
 - [q](#q)
+- [show-plan](#show-plan)
 
 ### `now`
 Returns the current instant.
@@ -119,6 +120,15 @@ Execute a query against the provided inputs.
 The query can be a map, a seq, or a string.
 See the [Query documentation](https://github.com/threatgrid/asami/wiki/Querying) for a full description of queries.
 
+The end of the parameters may include a series of key/value pairs for query options. The only recognized option for now is:
+`:planner :user`
+This ensures that a query is executed in user-specified order, and not the order calculated by the optimizing planner.
+
+### `show-plan`
+params: `query` `inputs...`
+
+Return a query plan and do not execute the query.
+All parameters are identical to the [`q`](#q) function.
 
 ## Other
 Asami implements graphs using a standard protocol, so the hope is to expand upon this in future, particularly for durable storage implementations. The code in process right now is based on a design that [Mulgara](https://github.com/quoll/mulgara) was working towards.
