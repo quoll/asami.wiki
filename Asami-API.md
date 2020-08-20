@@ -121,7 +121,9 @@ The query can be a map, a seq, or a string.
 See the [Query documentation](https://github.com/threatgrid/asami/wiki/Querying) for a full description of queries.
 
 The end of the parameters may include a series of key/value pairs for query options. The only recognized option for now is:
+
 `:planner :user`
+
 This ensures that a query is executed in user-specified order, and not the order calculated by the optimizing planner.
 
 ### `show-plan`
