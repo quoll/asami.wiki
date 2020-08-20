@@ -20,6 +20,7 @@
   * [OR Constraint](#or-constraint)
   * [AND Constraint](#and-constraint)
   * [NOT Constraint](#not-constraint)
+  * [OPTIONAL Constraint](#optional-constraint)
   * [Filter Constraint](#filter-constraint)
   * [Binding](#binding)
 - [Examples](#examples)
@@ -381,6 +382,45 @@ This is a compound constraint, formed by an implicit conjunction between a patte
 Meanwhile, the pattern inside the NOT constraint leads to the bindings: `[[?p = :ziggy]]`. This matches the other bindings with the `?p` variable, so every bindings where there is a matching `?p` will be removed. The result is:
 
 `[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
+
+#### OPTIONAL Constraint
+This is similar to the `AND` constraint. The `OPTIONAL` expression contains a series of constraints with create bindings as normal. However, the difference is that bindings are not required for a result to be returned. This is referred to as a _Left Outer Join_ in relational databases.
+
+**Example:**
+A graph has the following tuples:
+```
+[:pete :type :person]
+[:pete :name "Peter"]
+[:pete :email "peter@example.com"]
+[:anne :type :person]
+[:anne :name "Anne"]
+[:anne :email "anne@ex.net"]
+[:ziggy :type :cat]
+[:ziggy :name "Ziggy"]
+```
+
+The pattern sequence:
+
+`[?p :name ?name] [?p :email ?email]`
+
+Results in the bindings:
+
+```
+[[?p = :pete, ?name = "Peter", ?email = "peter@example.com"]
+ [?p = :anne, ?name = "Anne", ?email = "anne@ex.net"]]
+```
+
+This does not include any information about Ziggy because he doesn't have an email address. This can be addressed with the pattern sequence:
+
+`[?p :name ?name] (optional [?p :email ?email])`
+
+This results in the bindings:
+
+```
+[[?p = :pete, ?name = "Peter", ?email = "peter@example.com"]
+ [?p = :anne, ?name = "Anne", ?email = "anne@ex.net"]
+ [?p = :ziggy, ?name = "Ziggy", ?email = nil]]
+```
 
 #### Filter Constraint
 This kind of constraint runs code against bound variables. Whenever the code returns a `false` or `nil` value, then the associated bindings are removed.
