@@ -332,7 +332,7 @@ As a special case, if you know 2 specific nodes in the system, you can ask for t
 ```clojure
 => (d/q '[:find ?e . :where [?e :name "Falls Church"]] (d/db conn))
 :tg/node-10736
-=> (d/q '[:find ?e . :where [?e :name "Falls Church"]] (d/db conn))
+=> (d/q '[:find ?e . :where [?e :name "Milky Way Galaxy"]] (d/db conn))
 :tg/node-10734
 => (d/q '[:find ?a . :where [:tg/node-10736 ?a+ :tg/node-10734]] (d/db conn))
 [:neighbor :neighbor :is-in :is-in :is-in :is-in :is-in]
