@@ -15,7 +15,7 @@ The `asami.core` namespace is where the main APIs for interacting with Asami are
 - [since](#since)
 - [since-t](#since-t)
 - [graph](#graph)
-- [as-database](#as-database)
+- [as-connection](#as-connection)
 - [transact](#transact)
 - [entity](#entity)
 - [q](#q)
@@ -74,12 +74,12 @@ params: `db`
 
 Returns the graph object associated with a database. This is needed for some operations that work with the graph directly, like analytics, or the Loom API.
 
-### `as-database`
-params: `graph` [`uri`]
+### `as-connection`
+params: `graph` `uri`
 
-Creates a Database around an existing Graph.
+Creates a Database/Connection around an existing Graph.
 - `graph`: The graph to build a database around.
-- `uri`: Optional. The uri of the database. If this is provided then a connection will be available.
+- `uri`: The uri of the database to connect to it with.
 
 ### `transact`
 params: `connection` `tx-info`
