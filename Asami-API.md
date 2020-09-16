@@ -25,7 +25,7 @@ The `asami.core` namespace is where the main APIs for interacting with Asami are
 Returns the current instant.
 
 ### `instant?`
-params: t
+params: `t`
 
 Tests if a value `t` is a time instant.
 
@@ -86,13 +86,13 @@ params: `connection` `tx-info`
 
 Updates a database. This is currently synchronous, but returns a future or delay for compatibility with Datomic.
 - `connection`: The connection to the database to be updated.
-- `tx-info`: This is either a seq of items to be transacted, or a map containing a :tx-data value with such a seq.
+- `tx-info`: This is either a seq of items to be transacted, or a map containing a `:tx-data` value with such a seq.
 Each item to be transacted is one of:
-  - vector of the form: [:db/assert entity attribute value] - creates a datom
-  - vector of the form: [:db/retract entity attribute value] - removes a datom
+  - vector of the form: `[:db/assert entity attribute value]` - creates a datom
+  - vector of the form: `[:db/retract entity attribute value]` - removes a datom
   - map: an entity to be inserted/updated.
 
-Entities and assertions may have attributes that are keywords with a trailing ' character.
+Entities and assertions may have attributes that are keywords with a trailing `'` character.
 When these appear an existing attribute without that character will be replaced. This only occurs for the top level
 entity, and is not applied to attributes appearing in nested structures.
 Entities can be assigned a `:db/id` value. If this is a negative number, then it is considered a temporary value and will be mapped to a system-allocated ID. Other entities can reference such an entity in the same transaction using that ID. While `:db/id` looks like an attribute, it is actually a reference to the node of the entity itself.
