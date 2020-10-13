@@ -225,17 +225,18 @@ Entities are asserted using _map_ structures, which do not allow the same attrib
 ```
 This will create triples like the following:
 ```clojure
-:tg/node-1032 :db/ident "Catherine"
-:tg/node-1032 :name "Catherine"
-:tg/node-1032 :nickname "Cath"
-:tg/node-1032 :nickname "Cathy"
-:tg/node-1032 :nickname "Cate"
+:tg/node-10896 :tg/entity true
+:tg/node-10896 :db/ident "Catherine"
+:tg/node-10896 :name "Catherine"
+:tg/node-10896 :nickname "Cathy"
+:tg/node-10896 :nickname "Cate"
+:tg/node-10896 :nickname "Cath"
 ```
 When retrieving entities, these values will be returned in a set:
 ```clojure
 (d/entity (d/db conn) "Catherine")
 ```
-`{:name "Catherine", :nickname #{"Cath", "Cathy", "Cate"}}`
+`{:name "Catherine", :nickname #{"Cathy" "Cate" "Cath"}}`
 
 # Entity Updates
 Asami has no schema, and with an _Open World Assumption_ it allows all attributes to be multi-arity. This means that transacting new data for an entity will lead to it being added to the entity, rather than modifying anything that is there.
