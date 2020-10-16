@@ -4,6 +4,8 @@ It has been heavily influenced by [RDF](http://www.w3.org/TR/rdf-primer) in the 
 
 The links on the right provide documentation for how to use Asami, along with the graph data structures and how the API interacts with them.
 
+For developers who want to understand Asami, look at the [Code Layout](Code-Layout) page.
+
 ***
 Many of these pages provide example code, but require some preliminary setup before it can be run.
 
