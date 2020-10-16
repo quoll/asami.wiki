@@ -1,5 +1,25 @@
 This page describes the various namespaces in Asami, to help developers who may want to understand Asami's structure. The descriptions here are conversational rather than formal.
 
+* [`asami.core`](#asamicore)
+* [`asami.storage`](#asamistorage)
+* [`asami.memory`](#asamimemory)
+* [`asami.query`](#asamiquery)
+  * [Parsing](#parsing)
+  * [Aggregations](#aggregations)
+  * [Query Execution](#query-execution)
+* [`asami.planner`](#asamiplanner)
+* [`asami.graph`](#asamigraph)
+* [`asami.index`](#asamiindex)
+  * [Future Work](#future-work)
+  * [Transitive Queries](#transitive-queries)
+  * [`NodeAPI`](#nodeapi)
+* [`asami.multi-graph`](#asamimulti-graph)
+  * [Future Work](#future-work-1)
+* [`asami.common-index`](#asamicommon-index)
+* [`asami.analytics`](#asamianalytics)
+* [`asami.internal`](#asamiinternal)
+
+
 # `asami.core`
 This namespace provides the public APIs for users to talk to Asami.
 
