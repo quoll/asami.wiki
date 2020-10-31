@@ -9,6 +9,7 @@
   * [Temporary IDs](#temporary-ids)
   * [Identity Values](#identity-values)
   * [:tempids](#tempids)
+  * [Multi-cardinality Properties](#multi-cardinality-properties)
 - [Entity Updates](#entity-updates)
   * [Replacement Annotations](#replacement-annotations)
   * [Append Annotation](#append-annotation)
@@ -208,6 +209,35 @@ This displays the internal node ID for the Fitzwilliam entity, and then the retr
 :tg/node-10504
 {:name "Fitzwilliam", :home "Pemberley"}
 ```
+## Multi-cardinality Properties
+All properties in Asami are multi-cardinality (this differs from Datomic, in which properties are declared as either single, or multi-cardinality).
+
+Entities are asserted using _map_ structures, which do not allow the same attribute to be specified multiple times. This is managed by using a set of values for the property. The following example specifies multiple values for the `:nickname` property:
+```clojure
+(require '[asami.core :as d])
+(def db-uri "asami:mem://entity-data")
+(d/create-database db-uri)
+(def conn (d/connect db-uri))
+(def data [{:db/ident "Catherine"
+            :name "Catherine"
+            :nickname #{"Cath", "Cathy", "Cate"}}])
+(def tx (d/transact conn {:tx-data data}))
+```
+This will create triples like the following:
+```clojure
+:tg/node-10896 :tg/entity true
+:tg/node-10896 :db/ident "Catherine"
+:tg/node-10896 :name "Catherine"
+:tg/node-10896 :nickname "Cathy"
+:tg/node-10896 :nickname "Cate"
+:tg/node-10896 :nickname "Cath"
+```
+When retrieving entities, these values will be returned in a set:
+```clojure
+(d/entity (d/db conn) "Catherine")
+```
+`{:name "Catherine", :nickname #{"Cathy" "Cate" "Cath"}}`
+
 # Entity Updates
 Asami has no schema, and with an _Open World Assumption_ it allows all attributes to be multi-arity. This means that transacting new data for an entity will lead to it being added to the entity, rather than modifying anything that is there.
 

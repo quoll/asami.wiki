@@ -15,16 +15,17 @@ The `asami.core` namespace is where the main APIs for interacting with Asami are
 - [since](#since)
 - [since-t](#since-t)
 - [graph](#graph)
-- [as-database](#as-database)
+- [as-connection](#as-connection)
 - [transact](#transact)
 - [entity](#entity)
 - [q](#q)
+- [show-plan](#show-plan)
 
 ### `now`
 Returns the current instant.
 
 ### `instant?`
-params: t
+params: `t`
 
 Tests if a value `t` is a time instant.
 
@@ -73,25 +74,25 @@ params: `db`
 
 Returns the graph object associated with a database. This is needed for some operations that work with the graph directly, like analytics, or the Loom API.
 
-### `as-database`
-params: `graph` [`uri`]
+### `as-connection`
+params: `graph` `uri`
 
-Creates a Database around an existing Graph.
+Creates a Database/Connection around an existing Graph.
 - `graph`: The graph to build a database around.
-- `uri`: Optional. The uri of the database. If this is provided then a connection will be available.
+- `uri`: The uri of the database to connect to it with.
 
 ### `transact`
 params: `connection` `tx-info`
 
 Updates a database. This is currently synchronous, but returns a future or delay for compatibility with Datomic.
 - `connection`: The connection to the database to be updated.
-- `tx-info`: This is either a seq of items to be transacted, or a map containing a :tx-data value with such a seq.
+- `tx-info`: This is either a seq of items to be transacted, or a map containing a `:tx-data` value with such a seq.
 Each item to be transacted is one of:
-  - vector of the form: [:db/assert entity attribute value] - creates a datom
-  - vector of the form: [:db/retract entity attribute value] - removes a datom
+  - vector of the form: `[:db/assert entity attribute value]` - creates a datom
+  - vector of the form: `[:db/retract entity attribute value]` - removes a datom
   - map: an entity to be inserted/updated.
 
-Entities and assertions may have attributes that are keywords with a trailing ' character.
+Entities and assertions may have attributes that are keywords with a trailing `'` character.
 When these appear an existing attribute without that character will be replaced. This only occurs for the top level
 entity, and is not applied to attributes appearing in nested structures.
 Entities can be assigned a `:db/id` value. If this is a negative number, then it is considered a temporary value and will be mapped to a system-allocated ID. Other entities can reference such an entity in the same transaction using that ID. While `:db/id` looks like an attribute, it is actually a reference to the node of the entity itself.
@@ -119,6 +120,17 @@ Execute a query against the provided inputs.
 The query can be a map, a seq, or a string.
 See the [Query documentation](https://github.com/threatgrid/asami/wiki/Querying) for a full description of queries.
 
+The end of the parameters may include a series of key/value pairs for query options. The only recognized option for now is:
+
+`:planner :user`
+
+This ensures that a query is executed in user-specified order, and not the order calculated by the optimizing planner.
+
+### `show-plan`
+params: `query` `inputs...`
+
+Return a query plan and do not execute the query.
+All parameters are identical to the [`q`](#q) function.
 
 ## Other
 Asami implements graphs using a standard protocol, so the hope is to expand upon this in future, particularly for durable storage implementations. The code in process right now is based on a design that [Mulgara](https://github.com/quoll/mulgara) was working towards.

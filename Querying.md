@@ -12,14 +12,20 @@
 - [Where Clause](#where-clause)
   * [Where Clause Description](#where-clause-description)
   * [Pattern Constraint](#pattern-constraint)
-  * [Empty Bindings](#empty-bindings)
-  * [Universal Bindings](#universal-bindings)
+    - [Transitive Attributes](#transitive-attributes)
+    - [Path Querying](#path-querying)
+    - [Unlabeled Variables](#unlabeled-variables)
+    - [Shortened Pattern Constraint](#shortened-pattern-constraint)
+    - [Empty Bindings](#empty-bindings)
+    - [Universal Bindings](#universal-bindings)
   * [OR Constraint](#or-constraint)
   * [AND Constraint](#and-constraint)
   * [NOT Constraint](#not-constraint)
+  * [OPTIONAL Constraint](#optional-constraint)
   * [Filter Constraint](#filter-constraint)
   * [Binding](#binding)
 - [Examples](#examples)
+- [Query Planning](#query-planning)
 
 # Query Structure
 
@@ -201,21 +207,23 @@ This can be changed to group the children by parent if the `?parent` variable is
 This clause starts with the keyword `:where` followed by the constraints of a query. If using the map form, then use the key `:where` with the elements in a sequence.
 
 ```
-with-clause        := ':where' (constraint | binding)+
-constraint         := pattern-constraint | or-constraint | and-constraint | not-constraint | filter-constraint
-or-constraint      := '(or' constraint+ ')'
-and-constraint     := '(and' constraint+ ')'
-not-constraint     := '(not' constraint+ ')'
-filter-constraint  := '[(' predicate arg* ')]'
-pattern-constraint := '[' element element element ']'
-binding            := '[(' arg arg+ ')' variable ']'
-element            := variable | scalar-value
-arg                := variable | scalar-value | symbol
-scalar-value       := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
-keyword            := ':' [label '/'] label
-symbol             := [label '/'] label
-label              := [ [a-zA-Z_-.?*!] ] [a-zA-Z0-9_-.?*!]*       (note: not the quote character)
-variable           := '?'[A-Za-z0-9-_*]+                          (a symbol starting with ?)
+with-clause         := ':where' (constraint | binding)+
+constraint          := pattern-constraint | or-constraint | and-constraint | not-constraint | optional-constraint | filter-constraint
+or-constraint       := '(or' constraint+ ')'
+and-constraint      := '(and' constraint+ ')'
+not-constraint      := '(not' constraint+ ')'
+optional-constraint := '(optional' constraint+ ')'
+filter-constraint   := '[(' predicate arg* ')]'
+pattern-constraint  := '[' element [attribute-element [element]] ']'
+binding             := '[(' arg arg+ ')' variable ']'
+attribute-element   := element[ '*' | '+' ]
+element             := variable | scalar-value
+arg                 := variable | scalar-value | symbol
+scalar-value        := [-][1-9][0-9]* | '"' .* '"' | keyword       (i.e. numbers, strings or keywords)
+keyword             := ':' [label '/'] label
+symbol              := [label '/'] label
+label               := [ [a-zA-Z_-.?*!] ] [a-zA-Z0-9_-.?*!]*       (note: not the quote character)
+variable            := '?'[A-Za-z0-9-_*]+                          (a symbol starting with ?)
 ```
 
 ### Where Clause Description
@@ -227,7 +235,7 @@ In practice, this is done by selecting every set of allowed values, and removing
 These form a pattern which will be matched against the default graph. The graph is made up of tuples which describe an "edge" as a connection between two nodes:
 _node_ _edge-label_ _node_
 
-Pattern constraints have 3 elements which are either scalar values or variables. The constraint will match to every tuple in the graph that has the same scalar values in the same positions. The result is the variables being bound to the values in the other positions for each matching tuple.
+Pattern constraints have up to 3 elements which are either scalar values or variables. The constraint will match to every tuple in the graph that has the same scalar values in the same positions. The result is the variables of the constraint being bound to the values in the matching positions for each matching tuple.
 
 **Example:**
 A graph has the following tuples:
@@ -268,15 +276,123 @@ The result is that `?p` and `?name` both get bindings:
 
 Notice how these bindings appear in pairs. When `?p` is `:anne`, then `?name` is `"Anne"`. When `?p` changes, then so must `?name`. In this way, each binding forms a set.
 
-There are 2 special types of bindings that can be created by a pattern constraint: an empty binding, and a universal binding.
+#### Transitive Attributes
+Attributes (also called _Properties_, _Predicates_, or _Edges_) can refer to relationships between entities that are _transitive_. An example of a transitive relationship is _"is smaller than"_. So if a mouse is smaller than a cat, and a cat is smaller than a goat, then the mouse is smaller than a goat. Similarly, if the goat is smaller than an elephant, then so is the mouse and the cat.
+
+We can see this with some simple data:
+```clojure
+(def data
+  [{:db/id -1 :name "Washington Monument"}
+   {:db/id -2 :name "National Mall"}
+   {:db/id -3 :name "Washington, DC"}
+   {:db/id -4 :name "USA"}
+   {:db/id -5 :name "Earth"}
+   {:db/id -6 :name "Solar System"}
+   {:db/id -7 :name "Orion-Cygnus Arm"}
+   {:db/id -8 :name "Milky Way Galaxy"}
+   {:db/id -9 :db/ident 9 :name "Arlington"}
+   {:db/id -10 :db/ident 10 :name "Falls Church"}
+   [:db/add -1 :is-in -2]
+   [:db/add -2 :is-in -3]
+   [:db/add -3 :is-in -4]
+   [:db/add -4 :is-in -5]
+   [:db/add -5 :is-in -6]
+   [:db/add -6 :is-in -7]
+   [:db/add -7 :is-in -8]
+   [:db/add -9 :neighbor -3]
+   [:db/add -10 :neighbor -9]])
+```
+We can see what "Washington Monument" is in:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in ?e2] [?e2 :name ?name]] (d/db conn))
+("National Mall")
+```
+We can also follow that attribute transitively by appending the `:is-in` attribute with a `+` character:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in+ ?e2] [?e2 :name ?name]] (d/db conn))
+("National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+```
+
+To see everything starting at the Washington Monument, we want to follow the `:is-in` attribute zero steps or more. This is done by appending a `*` character to the attribute:
+```clojure
+=> (d/q '[:find [?name ...] :where [?e :name "Washington Monument"] [?e :is-in* ?e2] [?e2 :name ?name]] (d/db conn))
+("Washington Monument" "National Mall" "Washington, DC" "USA" "Earth" "Solar System" "Orion-Cygnus Arm" "Milky Way Galaxy")
+```
+
+We may also want want to follow any kind of attribute. To do this, use a variable attribute:
+
+```clojure
+=> (d/q '[:find ?name :where [?e :name "Falls Church"][?e ?a* ?e2][?e2 :name ?name]] (d/db conn))
+(["Falls Church"] ["Arlington"] ["Solar System"] ["Washington, DC"] ["USA"] ["Orion-Cygnus Arm"] ["Earth"] ["Milky Way Galaxy"])
+```
+
+#### Path Querying
+
+As a special case, if you know 2 specific nodes in the system, you can ask for the path between them.
+```clojure
+=> (d/q '[:find ?e . :where [?e :name "Falls Church"]] (d/db conn))
+:tg/node-10736
+=> (d/q '[:find ?e . :where [?e :name "Milky Way Galaxy"]] (d/db conn))
+:tg/node-10734
+=> (d/q '[:find ?a . :where [:tg/node-10736 ?a+ :tg/node-10734]] (d/db conn))
+[:neighbor :neighbor :is-in :is-in :is-in :is-in :is-in]
+```
+Notice that this is a single binding value that contains a vector value!
+
+Alternatively, the entity/value ends of the constraint can be defined earlier in the query, but this is not necessarily guaranteed without specifying the order of operations. Typically, if both ends of the transitive constraint are not bound, then only the first step will be returned:
+```clojure
+=> (d/q '[:find ?a ?name :where [?e :name "Falls Church"][?e2 :name ?name][?e ?a* ?e2]] (d/db conn))
+([nil "Falls Church"]
+ [:neighbor "Arlington"]
+ [:neighbor "Solar System"]
+ [:neighbor "Washington, DC"]
+ [:neighbor "USA"]
+ [:neighbor "Orion-Cygnus Arm"]
+ [:neighbor "Earth"]
+ [:neighbor "Milky Way Galaxy"])
+```
+
+However, if the order is enforced (using the `:user` [query planner](#query-planning)) to ensure that the transitive attribute is evaluated last, then full paths are returned:
+```clojure
+=> (d/q '[:find ?a ?name :where [?e :name "Falls Church"][?e2 :name ?name][?e ?a* ?e2]] (d/db conn) :planner :user)
+([[:neighbor :neighbor :is-in :is-in :is-in :is-in] "Orion-Cygnus Arm"]
+ [[:neighbor :neighbor :is-in :is-in :is-in] "Solar System"]
+ [[:neighbor :neighbor :is-in :is-in] "Earth"]
+ [[:neighbor :neighbor] "Washington, DC"]
+ [[:neighbor :neighbor :is-in] "USA"]
+ [[:neighbor :neighbor :is-in :is-in :is-in :is-in :is-in] "Milky Way Galaxy"]
+ [[:neighbor] "Arlington"])
+```
+
+##### Unlabeled Variables
+The `_` symbol can be used in a pattern constraint to indicate a position where the result is "don't care". It acts the same as a variable, but the result is ignored.
+
+##### Shortened Pattern Constraint
+If a pattern constraint has fewer than 3 elements, then this is the equivalent to a full 3-element constraint where the remaining elements are `_`. The following two constraints are exactly equivalent:
+```clojure
+[?e :tg/entity]
+[?e :tg/entity _]
+```
+This indicates that the first position binds values to the variable `?e`, while the second must match `:tg/entity`. The third position can be anything.
+
+Similarly, the following 2 patterns are identical:
+```clojure
+[?e]
+[?e _ _]
+```
+This will return every value that forms the start of an edge in the graph.
+
+There are also 2 special types of bindings that can be created by a pattern constraint: an empty binding, and a universal binding.
 
 ##### Empty Bindings
-The empty bindings occurs when no tuples match. For instance, the binding `[?p :type :dog]` results in: `[]`.
+The empty bindings occurs when no tuples match. For instance, the binding `[?p :type :dog]` results in the empty seq: `[]`.
 
 Once an empty bindings appears in a conjunctive join expression, then the total result will be empty.
 
 ##### Universal Bindings
 The universal bindings occurs when a pattern matches without any variables being bound. For instance `[:ziggy :name "Ziggy"]` matches exactly one tuple. This creates a single valid binding, despite no variables appearing: `[[]]`
+
+This value is a seq that is not empty, despite not containing any data.
 
 A conjunctive join of any expression to a universal binding is itself, meaning that a join to a conjunctive binding is an identity operation.
 
@@ -324,6 +440,45 @@ This is a compound constraint, formed by an implicit conjunction between a patte
 Meanwhile, the pattern inside the NOT constraint leads to the bindings: `[[?p = :ziggy]]`. This matches the other bindings with the `?p` variable, so every bindings where there is a matching `?p` will be removed. The result is:
 
 `[[?p = :pete, ?name = "Peter"] [?p = :anne, ?name = "Anne"]]`
+
+#### OPTIONAL Constraint
+This is similar to the `AND` constraint. The `OPTIONAL` expression contains a series of constraints with create bindings as normal. However, the difference is that bindings are not required for a result to be returned. This is referred to as a _Left Outer Join_ in relational databases.
+
+**Example:**
+A graph has the following tuples:
+```
+[:pete :type :person]
+[:pete :name "Peter"]
+[:pete :email "peter@example.com"]
+[:anne :type :person]
+[:anne :name "Anne"]
+[:anne :email "anne@ex.net"]
+[:ziggy :type :cat]
+[:ziggy :name "Ziggy"]
+```
+
+The pattern sequence:
+
+`[?p :name ?name] [?p :email ?email]`
+
+Results in the bindings:
+
+```
+[[?p = :pete, ?name = "Peter", ?email = "peter@example.com"]
+ [?p = :anne, ?name = "Anne", ?email = "anne@ex.net"]]
+```
+
+This does not include any information about Ziggy because he doesn't have an email address. This can be addressed with the pattern sequence:
+
+`[?p :name ?name] (optional [?p :email ?email])`
+
+This results in the bindings:
+
+```
+[[?p = :pete, ?name = "Peter", ?email = "peter@example.com"]
+ [?p = :anne, ?name = "Anne", ?email = "anne@ex.net"]
+ [?p = :ziggy, ?name = "Ziggy", ?email = nil]]
+```
 
 #### Filter Constraint
 This kind of constraint runs code against bound variables. Whenever the code returns a `false` or `nil` value, then the associated bindings are removed.
@@ -375,12 +530,13 @@ Start by loading some example movie data:
                     :movie/release-year 1995}
                    {:movie/title "Toy Story"
                     :movie/genre "animation/adventure/comedy"
-                    :movie/release-year 1995}
+                    :movie/release-year 1995
+                    :movie/sequel "Toy Story 2"}
                    {:movie/title "Sense and Sensibility"
                     :movie/genre "drama/romance"
                     :movie/release-year 1995}])
 
-(d/transact conn {:tx-data first-movies})
+@(d/transact conn {:tx-data first-movies})  ;; dereference with @ to ensure the transaction completes
 (def db (d/db conn))
 ```
 _Simple pattern constraints_. Get the names of movies released in 1995:
@@ -428,4 +584,26 @@ _NOT constraint, Map form_. 1985 wasn't a very funny year. What are the comedies
                 (not [?m :movie/release-year 1985])]}
       db #"comedy")
 ("Toy Story")
+```
+_OPTIONAL constraint_. What are the movies released in 1995, and their sequels, if they have one:
+```clojure
+=> (q '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db)
+(["Toy Story" "Toy Story 2"] ["Sense and Sensibility" nil] ["Johnny Mnemonic" nil])
+```
+
+## Query Planning
+By default, Asami will try to determine the best order to execute constraint, in order to minimize process time and memory. This is based on both the structure of the query, and the contents of the storage. However, there are occasions when a query may execute in an unexpected order.
+
+In order to see the execution strategy of a query, use the `show-plan` function. This accepts identical parameters to the `q` query function:
+
+```clojure
+=>  (d/show-plan '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db)
+{:plan ([?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel]) [?m :movie/title ?name])}
+```
+The returned value is structured Clojure data.
+
+The plan can be overridden by providing an option to select the `:user` planner:
+```clojure
+=>  (d/show-plan '[:find ?name ?sequel :where [?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel])] db :planner :user)
+{:plan ([?m :movie/title ?name] [?m :movie/release-year 1995] (optional [?m :movie/sequel ?sequel]))}
 ```
