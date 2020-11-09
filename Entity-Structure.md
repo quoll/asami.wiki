@@ -191,6 +191,12 @@ However, because Catherine is a top-level entity, when loading Anne's details we
 => (d/entity (d/db conn) "anne")
 {:name "Anne", :sister #:db{:ident "catherine"}}
 ```
+This behavior can be overridden by providing an optional `nested?` flag to the call to the `entity` function:
+```clojure
+=> (d/entity (d/db conn) "anne" true)
+{:name "Anne", :sister {:name "Catherine", :home {:name "Rosings Park", :village "Rosings", :town "Hunsford", :county "Kent"}}}
+```
+
 ### Structural Loops
 Allowing references across the data like this can form loops. These are detected, and an object will not be re-loaded. For instance, in the following definition, Catherine is Mrs Bennet's daughter, and Mrs Bennet is Catherine's mother:
 ```clojure
