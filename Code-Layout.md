@@ -18,6 +18,8 @@ This page describes the various namespaces in Asami, to help developers who may 
 * [`asami.common-index`](#asamicommon-index)
 * [`asami.analytics`](#asamianalytics)
 * [`asami.internal`](#asamiinternal)
+* [`asami.datom`](#asamidatom)
+* [`asami.entities`](#asamientities)
 
 
 # `asami.core`
@@ -168,3 +170,13 @@ The `subgraphs` function finds all disconnected subgraphs in the graph, and retu
 
 # `asami.internal`
 The [Zuko](https://github.com/threatgrid/zuko) project requires a couple of implementation-specific functions to be available during projection. This namespace defines that. It used to contain more code that has since been sent to Zuko, so it may now be small enough to merge into another namespace (most likely `asami.core`).
+
+# `asami.datom`
+This namespace declares the `Datom` datatype. The primary purpose of this datatype is to report the pieces of data that have been given to the database. Unlike other databases, Datoms are not stored directly in Asami. Instead, they get rebuilt from the indices.
+
+The majority of this namespace is devoted to making Datoms behave like 5 element vectors, with each column associatively named with the keys:
+
+`:e :a :v :tx :added`
+
+# `asami.entities`
+This namespace converts transactions with entities into transactions of triples. It makes extensive use of the [Zuko](https://github.com/threatgrid/zuko) library for building structures. It also performs queries to identify existing entities that are being modified, and how those modifications need to occur.
