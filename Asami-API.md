@@ -88,9 +88,17 @@ Updates a database. This is currently synchronous, but returns a future or delay
 - `connection`: The connection to the database to be updated.
 - `tx-info`: This is either a seq of items to be transacted, or a map containing a `:tx-data` value with such a seq.
 Each item to be transacted is one of:
-  - vector of the form: `[:db/assert entity attribute value]` - creates a datom
+  - vector of the form: `[:db/add entity attribute value]` - creates a datom
   - vector of the form: `[:db/retract entity attribute value]` - removes a datom
   - map: an entity to be inserted/updated.
+
+If the `tx-info` argument contains a map, then it may contain the following keys:
+  - `:tx-data` A sequence of add or retract operations, or entities to be added (as described above).
+  - `:tx-triples` A sequence of raw triples to be asserted. This is equivalent to `:tx-data` containign only additions, except the `:db/add` need not be stipulated.
+  - `:executor` If supplied, then this contains a `java.util.concurrent.Executor` instance to execute the operation in. (JVM only)
+  - `:update-fn` A function that accepts a graph and a transaction ID, and returns a new graph.
+
+Only one of `:update-fn`, `:tx-triples` or `:tx-data` may be supplied.
 
 Entities and assertions may have attributes that are keywords with a trailing `'` character.
 When these appear an existing attribute without that character will be replaced. This only occurs for the top level
