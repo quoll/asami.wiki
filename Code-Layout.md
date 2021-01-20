@@ -37,6 +37,10 @@ This namespace implements the `Connection` and `Database` protocols in `asami.st
 
 These are managed by keeping all old databases in a list inside the `Connection`. The `db` function can just get the most recent database from that list, while the `as-of`/`as-of-t` and `since`/`since-t` functions can search through the list looking for the requested database. This is done with the `find-index` function at the top of the namespace, which performs a binary search for a database with the desired time.
 
+Each `Database` also keeps its history. Structurally, this is the same list that the `Connection` uses, without the latest `Database` at the start (this avoids a reference loop, which can't be done with immutable data). The structure for this is shown here:
+
+![Connection, Database, and Graph relationships](/threatgrid/asami/wiki/images/Connection.png)
+
 The remaining functions are mostly relatively light wrappers around the code that actually does the work in other namespaces. `transact-data` is probably the most complex of these, as it modifies the history list on a connection.# `asami.datom`
 This defines the `Datom` type. It's not really important to Asami, but it helps in presenting data in a Datomic-compatible way. Datoms implement protocols so that they behave like a vector, but unlike a vector they are printed using their own `toString` operation, and can only be 5 elements long.
 
