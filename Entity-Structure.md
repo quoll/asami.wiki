@@ -59,7 +59,7 @@ We can see all of this in action if we add the entity to a database and read bac
 ```
 The allocated node may differ, but the results should appear like this:
 ```clojure
-(#datom [:tg/node-10499 :db/ident :tg/node-10498 1 true]
+(#datom [:tg/node-10499 :db/ident :tg/node-10499 1 true]
  #datom [:tg/node-10499 :tg/entity true 1 true]
  #datom [:tg/node-10499 :name "Fitzwilliam" 1 true]
  #datom [:tg/node-10499 :home "Pemberley" 1 true])
