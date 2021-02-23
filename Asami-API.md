@@ -20,8 +20,8 @@ The `asami.core` namespace is where the main APIs for interacting with Asami are
 - [entity](#entity)
 - [q](#q)
 - [show-plan](#show-plan)
-- [import](#import)
-- [export](#export)
+- [import-data](#import-data)
+- [export-data](#export-data)
 
 ### `now`
 Returns the current instant.
@@ -142,14 +142,14 @@ params: `query` `inputs...`
 Return a query plan and do not execute the query.
 All parameters are identical to the [`q`](#q) function.
 
-### `import`
+### `import-data`
 params: `connection` `data`
 
 Loads a seq of tuples as raw statements. If these include internal identifiers, they will be loaded-as is. This may conflict with existing statements so this operation should usually be executed against an empty store.
 
-`data` may be a seq of tuples, or an [EDN](https://github.com/edn-format/edn) string
+`data` may be a seq of tuples, or an [EDN](https://github.com/edn-format/edn) string.
 
-### `export`
+### `export-data`
 params: `database`
 
 Exports the contents of a database as a sequence of statements. These can be converted to an EDN string via the `str` function.
