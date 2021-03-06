@@ -34,3 +34,6 @@ The index files reserve additional space while they are open. This space will be
 ```clojure
 (d/release conn)
 ```
+
+## Restrictions
+[Transitive attributes](Querying#transitive-attributes) are not yet supported.
