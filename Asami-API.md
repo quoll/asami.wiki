@@ -42,9 +42,10 @@ params: `uri`
 
 Connects to the specified database, returning a Connection. In-memory databases get created if they do not exist already.
 
-Currently, only in-memory graphs are available. The URI forms for these are:
+Currently, only in-memory and on-disk graphs are available. The URI forms for these are:
 * `asami:mem://`_dbname_    &nbsp; A standard graph
 * `asami:multi://`_dbname_  &nbsp; A multigraph (multiple edges can connect the same nodes together)
+* `asami:local://`_dbname_  &nbsp; Durable storage on local disk. Storage occurs in a directory name that matches the _dbname_, underneath the directory of the process.
 
 ### `db`
 params: `connection`
