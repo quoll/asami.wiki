@@ -3,6 +3,8 @@ Asami allow Clojure objects to be written to the graph and retrieved. These obje
 
 This page discusses how these data structures are written to the database, so that users can understand how to query and modify them, and how to work within any limitations of the design.
 
+**Note:** The diagrams below are currently out of sync. The node identifiers need to be updated, as do some new edges. They should be considered illustrative, but not definitive. This will be fixed soon. _written March 20, 2021_
+
 Entities may also have more complicated structures, containing nested elements. These include other objects or arrays. Arrays can contain scalar values, such as numbers and strings, but can also contain other nested elements, such as objects and arrays.
 
 The original purpose of Asami's entity implementation was to store and retrieve JSON documents, and some of the design decisions in Asami reflect this.
