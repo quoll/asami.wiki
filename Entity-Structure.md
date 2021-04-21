@@ -35,8 +35,8 @@ Consider a small object to be converted into tuples:
 ```
 The first step it to allocate a node for the object, for instance `:tg/node-10499`. The resulting tuples are:
 ```
-:tg/node-10499 :name "Fitzwilliam"
-:tg/node-10499 :home "Pemberley"
+:tg/node-14842 :name "Fitzwilliam"
+:tg/node-14842 :home "Pemberley"
 ```
 The graph for this is very small.
 
@@ -59,10 +59,10 @@ We can see all of this in action if we add the entity to a database and read bac
 ```
 The allocated node may differ, but the results should appear like this:
 ```clojure
-(#datom [:tg/node-10499 :db/ident :tg/node-10499 1 true]
- #datom [:tg/node-10499 :tg/entity true 1 true]
- #datom [:tg/node-10499 :name "Fitzwilliam" 1 true]
- #datom [:tg/node-10499 :home "Pemberley" 1 true])
+(#datom [:tg/node-14842 :name "William" 1 true]
+ #datom [:tg/node-14842 :home "Pemberley" 1 true]
+ #datom [:tg/node-14842 :db/ident :tg/node-14842 1 true]
+ #datom [:tg/node-14842 :tg/entity true 1 true])
 ```
 The graph of this full structure is then:
 
@@ -78,10 +78,10 @@ Alternatively, a value may be specifically passed for `:db/ident`:
 ```
 This is the second transaction, so the transaction ID on the resulting datoms has incremented:
 ```clojure
-(#datom [:tg/node-10502 :db/ident "lizzy" 2 true]
- #datom [:tg/node-10502 :tg/entity true 2 true]
- #datom [:tg/node-10502 :name "Elizabeth" 2 true]
- #datom [:tg/node-10502 :home "Longbourn" 2 true])
+(#datom [:tg/node-14845 :db/ident "lizzy" 2 true]
+ #datom [:tg/node-14845 :name "Elizabeth" 2 true]
+ #datom [:tg/node-14845 :home "Longbourn" 2 true]
+ #datom [:tg/node-14845 :tg/entity true 2 true])
 ```
 #### :db/id
 The node to use can also be set by using the `:db/id` attribute.
@@ -111,14 +111,15 @@ Objects can be nested in an entity, and are encoded in nearly the same way as th
 ```
 The value of the `:home` attribute is an object will be assigned its own node. The example here, the node assigned for the sub-object is `:tg/node-10508`.
 ```clojure
-(#datom [:tg/node-10507 :tg/entity true 4 true]
- #datom [:tg/node-10507 :db/ident "catherine" 4 true]
- #datom [:tg/node-10507 :name "Catherine" 4 true]
- #datom [:tg/node-10507 :home :tg/node-10508 4 true]
- #datom [:tg/node-10508 :name "Rosings Park" 4 true]
- #datom [:tg/node-10508 :village "Rosings" 4 true]
- #datom [:tg/node-10508 :town "Hunsford" 4 true]
- #datom [:tg/node-10508 :county "Kent" 4 true])
+(#datom [:tg/node-14850 :db/ident "catherine" 4 true]
+ #datom [:tg/node-14850 :name "Catherine" 4 true]
+ #datom [:tg/node-14851 :name "Rosings Park" 4 true]
+ #datom [:tg/node-14851 :village "Rosings" 4 true]
+ #datom [:tg/node-14851 :town "Hunsford" 4 true]
+ #datom [:tg/node-14851 :county "Kent" 4 true]
+ #datom [:tg/node-14850 :tg/owns :tg/node-14851 4 true]
+ #datom [:tg/node-14850 :home :tg/node-14851 4 true]
+ #datom [:tg/node-14850 :tg/entity true 4 true])
 ```
 ![Nested entity graph](/threatgrid/asami/wiki/images/nested.png)
 
@@ -142,17 +143,19 @@ Jane's home is not defining an entire object, but instead it references an exist
 
 The result creates node `:tg/node-10512` for Charles's home, and then re-uses this node for Jane:
 ```clojure
-(#datom [:tg/node-10511 :db/ident "charles" 5 true]
- #datom [:tg/node-10511 :tg/entity true 5 true]
- #datom [:tg/node-10511 :name "Charles" 5 true]
- #datom [:tg/node-10511 :home :tg/node-10512 5 true]
- #datom [:tg/node-10512 :db/ident "scarborough" 5 true]
- #datom [:tg/node-10512 :town "Scarborough" 5 true]
- #datom [:tg/node-10512 :county "Yorkshire" 5 true]
- #datom [:tg/node-10513 :db/ident "jane" 5 true]
- #datom [:tg/node-10513 :tg/entity true 5 true]
- #datom [:tg/node-10513 :name "Jane" 5 true]
- #datom [:tg/node-10513 :home :tg/node-10512 5 true])
+(#datom [:tg/node-14854 :db/ident "charles" 5 true]
+ #datom [:tg/node-14854 :name "Charles" 5 true]
+ #datom [:tg/node-14855 :db/ident "scarborough" 5 true]
+ #datom [:tg/node-14855 :town "Scarborough" 5 true]
+ #datom [:tg/node-14855 :county "Yorkshire" 5 true]
+ #datom [:tg/node-14854 :tg/owns :tg/node-14855 5 true]
+ #datom [:tg/node-14854 :home :tg/node-14855 5 true]
+ #datom [:tg/node-14854 :tg/entity true 5 true]
+ #datom [:tg/node-14856 :db/ident "jane" 5 true]
+ #datom [:tg/node-14856 :name "Jane" 5 true]
+ #datom [:tg/node-14856 :tg/owns :tg/node-14855 5 true]
+ #datom [:tg/node-14856 :home :tg/node-14855 5 true]
+ #datom [:tg/node-14856 :tg/entity true 5 true])
 ```
 ![Entities with shared sub-object](/threatgrid/asami/wiki/images/shared.png)
 
@@ -179,10 +182,10 @@ Top-level entities can also be referenced inside an object. However, because the
 ```
 This refers to Anne's sister Catherine ([defined earlier](#nested-objects)) by directly referencing her node, in the same way that Jane and Charles referred to the same home:
 ```clojure
-(#datom [:tg/node-10516 :tg/entity true 6 true]
- #datom [:tg/node-10516 :db/ident "anne" 6 true]
- #datom [:tg/node-10516 :name "Anne" 6 true]
- #datom [:tg/node-10516 :sister :tg/node-10507 6 true])
+(#datom [:tg/node-14865 :db/ident "anne" 6 true]
+ #datom [:tg/node-14865 :name "Anne" 6 true]
+ #datom [:tg/node-14865 :sister :tg/node-14850 6 true]
+ #datom [:tg/node-14865 :tg/entity true 6 true])
 ```
 ![Graph showing Anne referencing her sister Catherine](/threatgrid/asami/wiki/images/top-level-ref.png)
 
@@ -207,16 +210,19 @@ Allowing references across the data like this can form loops. These are detected
 (pprint (:tx-data @tx))
 ```
 ```clojure
-(#datom [:tg/node-10521 :tg/entity true 7 true]
- #datom [:tg/node-10521 :db/ident "family" 7 true]
- #datom [:tg/node-10521 :mother :tg/node-10522 7 true]
- #datom [:tg/node-10522 :db/ident "mbennet" 7 true]
- #datom [:tg/node-10522 :name "Mrs Bennet" 7 true]
- #datom [:tg/node-10522 :daughter :tg/node-10523 7 true]
- #datom [:tg/node-10523 :db/ident "kitty" 7 true]
- #datom [:tg/node-10521 :child :tg/node-10523 7 true]
- #datom [:tg/node-10523 :name "Catherine" 7 true]
- #datom [:tg/node-10523 :parent :tg/node-10522 7 true])
+(#datom [:tg/node-14872 :db/ident "family" 7 true]
+ #datom [:tg/node-14873 :db/ident "mbennet" 7 true]
+ #datom [:tg/node-14873 :name "Mrs Bennet" 7 true]
+ #datom [:tg/node-14874 :db/ident "kitty" 7 true]
+ #datom [:tg/node-14872 :tg/owns :tg/node-14874 7 true]
+ #datom [:tg/node-14873 :daughter :tg/node-14874 7 true]
+ #datom [:tg/node-14872 :tg/owns :tg/node-14873 7 true]
+ #datom [:tg/node-14872 :mother :tg/node-14873 7 true]
+ #datom [:tg/node-14874 :name "Catherine" 7 true]
+ #datom [:tg/node-14874 :parent :tg/node-14873 7 true]
+ #datom [:tg/node-14872 :tg/owns :tg/node-14874 7 true]
+ #datom [:tg/node-14872 :child :tg/node-14874 7 true]
+ #datom [:tg/node-14872 :tg/entity true 7 true])
 ```
 ![Loop relationship between Catherine and Mrs Bennet](/threatgrid/asami/wiki/images/loop.png)
 
@@ -247,13 +253,13 @@ When an array is encoded, a node is created to represent the list for that array
 
 The values for this list are then linked to each node by the `:tg/first` attribute. For instance, if this list contained the strings `["one", "two", "three", "four"]` then it would appear as follows:
 ```clojure
-[:tg/node-10527 :tg/first "one"]
-[:tg/node-10527 :tg/rest :tg/node-10528]
-[:tg/node-10528 :tg/first "two"]
-[:tg/node-10528 :tg/rest :tg/node-10529]
-[:tg/node-10529 :tg/first "three"]
-[:tg/node-10529 :tg/rest :tg/node-10530]
-[:tg/node-10530 :tg/first "four"]
+[:tg/node-14884 :tg/first "one"]
+[:tg/node-14884 :tg/rest :tg/node-14885]
+[:tg/node-14885 :tg/first "two"]
+[:tg/node-14885 :tg/rest :tg/node-14886]
+[:tg/node-14886 :tg/first "three"]
+[:tg/node-14886 :tg/rest :tg/node-14887]
+[:tg/node-148867 :tg/first "four"]
 ```
 
 ![Linked List with strings](/threatgrid/asami/wiki/images/linked-list-data.png)
@@ -263,17 +269,17 @@ Asami also adds extra statements to make it easier to find all of the elements i
 
 The final structure looks like this:
 ```clojure
-:tg/node-10527 :tg/first "one"
-:tg/node-10527 :tg/rest :tg/node-10528
-:tg/node-10528 :tg/first "two"
-:tg/node-10528 :tg/rest :tg/node-10529
-:tg/node-10529 :tg/first "three"
-:tg/node-10529 :tg/rest :tg/node-10530
-:tg/node-10530 :tg/first "four"
-:tg/node-10527 :tg/contains "one"
-:tg/node-10527 :tg/contains "two"
-:tg/node-10527 :tg/contains "three"
-:tg/node-10527 :tg/contains "four"
+[:tg/node-14884 :tg/first "one"]
+[:tg/node-14884 :tg/rest :tg/node-14885]
+[:tg/node-14885 :tg/first "two"]
+[:tg/node-14885 :tg/rest :tg/node-14886]
+[:tg/node-14886 :tg/first "three"]
+[:tg/node-14886 :tg/rest :tg/node-14887]
+[:tg/node-14887 :tg/first "four"]
+[:tg/node-14884 :tg/contains "one"]
+[:tg/node-14884 :tg/contains "two"]
+[:tg/node-14884 :tg/contains "three"]
+[:tg/node-14884 :tg/contains "four"]
 ```
 ![Complete Linked List structure](/threatgrid/asami/wiki/images/linked-list-full.png)
 
@@ -309,21 +315,22 @@ The array described above comes from:
 (pprint (:tx-data @tx))
 ```
 ```
-(#datom [:tg/node-10526 :db/ident :tg/node-10526 8 true]
- #datom [:tg/node-10526 :tg/entity true 8 true]
- #datom [:tg/node-10526 :name "numbers" 8 true]
- #datom [:tg/node-10526 :values :tg/node-10527 8 true]
- #datom [:tg/node-10527 :tg/first "one" 8 true]
- #datom [:tg/node-10527 :tg/rest :tg/node-10528 8 true]
- #datom [:tg/node-10528 :tg/first "two" 8 true]
- #datom [:tg/node-10528 :tg/rest :tg/node-10529 8 true]
- #datom [:tg/node-10529 :tg/first "three" 8 true]
- #datom [:tg/node-10529 :tg/rest :tg/node-10530 8 true]
- #datom [:tg/node-10530 :tg/first "four" 8 true]
- #datom [:tg/node-10527 :tg/contains "one" 8 true]
- #datom [:tg/node-10527 :tg/contains "two" 8 true]
- #datom [:tg/node-10527 :tg/contains "three" 8 true]
- #datom [:tg/node-10527 :tg/contains "four" 8 true])
+(#datom [:tg/node-14883 :name "numbers" 8 true]
+ #datom [:tg/node-14887 :tg/first "four" 8 true]
+ #datom [:tg/node-14886 :tg/first "three" 8 true]
+ #datom [:tg/node-14886 :tg/rest :tg/node-14887 8 true]
+ #datom [:tg/node-14885 :tg/first "two" 8 true]
+ #datom [:tg/node-14885 :tg/rest :tg/node-14886 8 true]
+ #datom [:tg/node-14884 :tg/first "one" 8 true]
+ #datom [:tg/node-14884 :tg/rest :tg/node-14885 8 true]
+ #datom [:tg/node-14884 :tg/contains "one" 8 true]
+ #datom [:tg/node-14884 :tg/contains "two" 8 true]
+ #datom [:tg/node-14884 :tg/contains "three" 8 true]
+ #datom [:tg/node-14884 :tg/contains "four" 8 true]
+ #datom [:tg/node-14883 :tg/owns :tg/node-14884 8 true]
+ #datom [:tg/node-14883 :values :tg/node-14884 8 true]
+ #datom [:tg/node-14883 :db/ident :tg/node-14883 8 true]
+ #datom [:tg/node-14883 :tg/entity true 8 true])
 ```
 ![Entity with nested array](/threatgrid/asami/wiki/images/linked-list-entity.png)
 
@@ -356,61 +363,74 @@ The following is a set of objects describing the children in 3 separate families
 ```
 The listing is quite long, but included here so that the full structure can be referenced:
 ```clojure
-(#datom [:tg/node-10533 :tg/entity true 9 true]
- #datom [:tg/node-10533 :db/ident "bennet" 9 true]
- #datom [:tg/node-10533 :type "family" 9 true]
- #datom [:tg/node-10533 :name "Bennet" 9 true]
- #datom [:tg/node-10533 :children :tg/node-10534 9 true]
- #datom [:tg/node-10534 :tg/first :tg/node-10535 9 true]
- #datom [:tg/node-10534 :tg/rest :tg/node-10536 9 true]
- #datom [:tg/node-10535 :name "Jane" 9 true]
- #datom [:tg/node-10536 :tg/first :tg/node-10537 9 true]
- #datom [:tg/node-10536 :tg/rest :tg/node-10538 9 true]
- #datom [:tg/node-10537 :name "Elizabeth" 9 true]
- #datom [:tg/node-10538 :tg/first :tg/node-10539 9 true]
- #datom [:tg/node-10538 :tg/rest :tg/node-10540 9 true]
- #datom [:tg/node-10539 :name "Mary" 9 true]
- #datom [:tg/node-10540 :tg/first :tg/node-10541 9 true]
- #datom [:tg/node-10540 :tg/rest :tg/node-10542 9 true]
- #datom [:tg/node-10541 :name "Catherine" 9 true]
- #datom [:tg/node-10542 :tg/first :tg/node-10543 9 true]
- #datom [:tg/node-10543 :name "Lydia" 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10535 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10537 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10539 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10541 9 true]
- #datom [:tg/node-10534 :tg/contains :tg/node-10543 9 true]
- #datom [:tg/node-10544 :tg/entity true 9 true]
- #datom [:tg/node-10544 :db/ident "bingley" 9 true]
- #datom [:tg/node-10544 :type "family" 9 true]
- #datom [:tg/node-10544 :name "Bingley" 9 true]
- #datom [:tg/node-10544 :children :tg/node-10545 9 true]
- #datom [:tg/node-10545 :tg/first :tg/node-10546 9 true]
- #datom [:tg/node-10545 :tg/rest :tg/node-10547 9 true]
- #datom [:tg/node-10546 :name "Charles" 9 true]
- #datom [:tg/node-10547 :tg/first :tg/node-10548 9 true]
- #datom [:tg/node-10547 :tg/rest :tg/node-10549 9 true]
- #datom [:tg/node-10548 :name "Caroline" 9 true]
- #datom [:tg/node-10549 :tg/first :tg/node-10550 9 true]
- #datom [:tg/node-10550 :name "Louisa" 9 true]
- #datom [:tg/node-10550 :surname "Hurst" 9 true]
- #datom [:tg/node-10545 :tg/contains :tg/node-10546 9 true]
- #datom [:tg/node-10545 :tg/contains :tg/node-10548 9 true]
- #datom [:tg/node-10545 :tg/contains :tg/node-10550 9 true]
- #datom [:tg/node-10551 :tg/entity true 9 true]
- #datom [:tg/node-10551 :db/ident "fitzwilliam" 9 true]
- #datom [:tg/node-10551 :type "family" 9 true]
- #datom [:tg/node-10551 :name "Fitzwilliam" 9 true]
- #datom [:tg/node-10551 :children :tg/node-10552 9 true]
- #datom [:tg/node-10552 :tg/first :tg/node-10553 9 true]
- #datom [:tg/node-10552 :tg/rest :tg/node-10554 9 true]
- #datom [:tg/node-10553 :name "Catherine" 9 true]
- #datom [:tg/node-10553 :surname "de Bourgh" 9 true]
- #datom [:tg/node-10554 :tg/first :tg/node-10555 9 true]
- #datom [:tg/node-10555 :name "Anne" 9 true]
- #datom [:tg/node-10555 :surname "Darcy" 9 true]
- #datom [:tg/node-10552 :tg/contains :tg/node-10553 9 true]
- #datom [:tg/node-10552 :tg/contains :tg/node-10555 9 true])
+(#datom [:tg/node-14890 :db/ident "bennet" 9 true]
+ #datom [:tg/node-14890 :type "family" 9 true]
+ #datom [:tg/node-14890 :name "Bennet" 9 true]
+ #datom [:tg/node-14892 :name "Jane" 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14892 9 true]
+ #datom [:tg/node-14894 :name "Elizabeth" 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14894 9 true]
+ #datom [:tg/node-14896 :name "Mary" 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14896 9 true]
+ #datom [:tg/node-14898 :name "Catherine" 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14898 9 true]
+ #datom [:tg/node-14900 :name "Lydia" 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14900 9 true]
+ #datom [:tg/node-14899 :tg/first :tg/node-14900 9 true]
+ #datom [:tg/node-14897 :tg/first :tg/node-14898 9 true]
+ #datom [:tg/node-14897 :tg/rest :tg/node-14899 9 true]
+ #datom [:tg/node-14895 :tg/first :tg/node-14896 9 true]
+ #datom [:tg/node-14895 :tg/rest :tg/node-14897 9 true]
+ #datom [:tg/node-14893 :tg/first :tg/node-14894 9 true]
+ #datom [:tg/node-14893 :tg/rest :tg/node-14895 9 true]
+ #datom [:tg/node-14891 :tg/first :tg/node-14892 9 true]
+ #datom [:tg/node-14891 :tg/rest :tg/node-14893 9 true]
+ #datom [:tg/node-14891 :tg/contains :tg/node-14892 9 true]
+ #datom [:tg/node-14891 :tg/contains :tg/node-14894 9 true]
+ #datom [:tg/node-14891 :tg/contains :tg/node-14896 9 true]
+ #datom [:tg/node-14891 :tg/contains :tg/node-14898 9 true]
+ #datom [:tg/node-14891 :tg/contains :tg/node-14900 9 true]
+ #datom [:tg/node-14890 :tg/owns :tg/node-14891 9 true]
+ #datom [:tg/node-14890 :children :tg/node-14891 9 true]
+ #datom [:tg/node-14890 :tg/entity true 9 true]
+ #datom [:tg/node-14901 :db/ident "bingley" 9 true]
+ #datom [:tg/node-14901 :type "family" 9 true]
+ #datom [:tg/node-14901 :name "Bingley" 9 true]
+ #datom [:tg/node-14903 :name "Charles" 9 true]
+ #datom [:tg/node-14901 :tg/owns :tg/node-14903 9 true]
+ #datom [:tg/node-14905 :name "Caroline" 9 true]
+ #datom [:tg/node-14901 :tg/owns :tg/node-14905 9 true]
+ #datom [:tg/node-14907 :name "Louisa" 9 true]
+ #datom [:tg/node-14907 :surname "Hurst" 9 true]
+ #datom [:tg/node-14901 :tg/owns :tg/node-14907 9 true]
+ #datom [:tg/node-14906 :tg/first :tg/node-14907 9 true]
+ #datom [:tg/node-14904 :tg/first :tg/node-14905 9 true]
+ #datom [:tg/node-14904 :tg/rest :tg/node-14906 9 true]
+ #datom [:tg/node-14902 :tg/first :tg/node-14903 9 true]
+ #datom [:tg/node-14902 :tg/rest :tg/node-14904 9 true]
+ #datom [:tg/node-14902 :tg/contains :tg/node-14903 9 true]
+ #datom [:tg/node-14902 :tg/contains :tg/node-14905 9 true]
+ #datom [:tg/node-14902 :tg/contains :tg/node-14907 9 true]
+ #datom [:tg/node-14901 :tg/owns :tg/node-14902 9 true]
+ #datom [:tg/node-14901 :children :tg/node-14902 9 true]
+ #datom [:tg/node-14901 :tg/entity true 9 true]
+ #datom [:tg/node-14908 :db/ident "fitzwilliam" 9 true]
+ #datom [:tg/node-14908 :type "family" 9 true]
+ #datom [:tg/node-14908 :name "Fitzwilliam" 9 true]
+ #datom [:tg/node-14910 :name "Catherine" 9 true]
+ #datom [:tg/node-14910 :surname "de Bourgh" 9 true]
+ #datom [:tg/node-14908 :tg/owns :tg/node-14910 9 true]
+ #datom [:tg/node-14912 :name "Anne" 9 true]
+ #datom [:tg/node-14912 :surname "Darcy" 9 true]
+ #datom [:tg/node-14908 :tg/owns :tg/node-14912 9 true]
+ #datom [:tg/node-14911 :tg/first :tg/node-14912 9 true]
+ #datom [:tg/node-14909 :tg/first :tg/node-14910 9 true]
+ #datom [:tg/node-14909 :tg/rest :tg/node-14911 9 true]
+ #datom [:tg/node-14909 :tg/contains :tg/node-14910 9 true]
+ #datom [:tg/node-14909 :tg/contains :tg/node-14912 9 true]
+ #datom [:tg/node-14908 :tg/owns :tg/node-14909 9 true]
+ #datom [:tg/node-14908 :children :tg/node-14909 9 true]
+ #datom [:tg/node-14908 :tg/entity true 9 true])
 ```
 ![Family Structure](/threatgrid/asami/wiki/images/family.png)
 
