@@ -153,7 +153,15 @@ Loads a seq of tuples as raw statements. If these include internal identifiers, 
 ### `export-data`
 params: `database`
 
-Exports the contents of a database as a sequence of statements. These can be converted to an EDN string via the `str` function.
+Exports the contents of a database as a lazy sequence of statements. These can be converted to an EDN string via the `str` function. 
+
+*Caution:* Do not use `(spit file (export-data db))` as this will create a file with contents like:
+```
+clojure.lang.LazySeq@8569ce8c
+```
+Instead, use: `(spit file (str (export-data db)))`
+
+Also, consider using `zuko.io/spit` as this works in node.js and web pages.
 
 ## Other
 Asami implements graphs using a standard protocol, so the hope is to expand upon this in future, particularly for durable storage implementations. The code in process right now is based on a design that [Mulgara](https://github.com/quoll/mulgara) was working towards.

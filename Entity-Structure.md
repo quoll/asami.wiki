@@ -109,7 +109,7 @@ Objects can be nested in an entity, and are encoded in nearly the same way as th
 (def tx (d/transact conn {:tx-data data}))
 (pprint (:tx-data @tx))
 ```
-The value of the `:home` attribute is an object will be assigned its own node. The example here, the node assigned for the sub-object is `:tg/node-10508`.
+The value of the `:home` attribute is an object will be assigned its own node. The example here, the node assigned for the sub-object is `:tg/node-14851`.
 ```clojure
 (#datom [:tg/node-14850 :db/ident "catherine" 4 true]
  #datom [:tg/node-14850 :name "Catherine" 4 true]
@@ -123,7 +123,7 @@ The value of the `:home` attribute is an object will be assigned its own node. T
 ```
 ![Nested entity graph](/threatgrid/asami/wiki/images/nested.png)
 
-Unlike the top-level entity, the sub-object does not have the `:tg/entity` property. Otherwise, sub-objects are encoded identically to top-level entities.
+Unlike the top-level entity, the sub-object does not have the `:tg/entity` property. The sub-object is also "owned" by a top-level entity. This makes it easy to identify all objects associated with an entity. Otherwise, sub-objects are encoded identically to top-level entities.
 
 ### Nested References
 Nested objects can be given identifiers like any other object. This is particularly useful for later reference:
@@ -141,7 +141,7 @@ Nested objects can be given identifiers like any other object. This is particula
 ```
 Jane's home is not defining an entire object, but instead it references an existing object (a `:db/id` temporary property can also be used). 
 
-The result creates node `:tg/node-10512` for Charles's home, and then re-uses this node for Jane:
+The result creates node `:tg/node-14855` for Charles's home, and then re-uses this node for Jane:
 ```clojure
 (#datom [:tg/node-14854 :db/ident "charles" 5 true]
  #datom [:tg/node-14854 :name "Charles" 5 true]
@@ -171,6 +171,8 @@ Also, by providing a reference, we can ask for the object directly, despite it n
 => (d/entity (d/db conn) "scarborough")
 {:town "Scarborough", :county "Yorkshire"}
 ```
+Note that both the "jane" and "charles" nodes are connected to `:tg/node-14855` home node with `:tg/owns`. This dual ownership allows Asami to track that both objects reference this node. Typically, if a node like `:tg/node14856` were to be deleted, then every node that it owns will also be deleted. However, dual ownership like this should ensure that the `:tg/node-14855` node is left alone.
+
 ### Top Level Entity References
 Top-level entities can also be referenced inside an object. However, because these objects are considered special, they are not retrieved in entities, and instead a reference is returned.
 ```clojure
