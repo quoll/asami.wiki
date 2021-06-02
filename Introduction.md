@@ -3,6 +3,8 @@ Asami is a graph database, which may be a new approach to data management for so
 ## Contents
 - [Graph Data](#graph-data)
   * [Directed Edges](#directed-edges)
+  * [Labels](#labels)
+- [Entities](#entities)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -35,3 +37,8 @@ A labeled graph will have labels on both the nodes and the edges. This provides 
 Labeling some of the previous graph, we could get something like this:
 
 ![An Org Chart as a Labeled, Directed Graph](/threatgrid/asami/wiki/images/labeled.png)
+
+Labeled, directed graphs form the basic structure of graph databases.
+
+# Entities
+Different graph databases make different choices about how they store their graph information.
