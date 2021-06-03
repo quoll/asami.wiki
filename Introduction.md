@@ -326,9 +326,9 @@ This resolves to find:
 ![Engineer](/threatgrid/asami/wiki/images/title-engineer.png)
 
 Which returns a single binding of:
-| ?engineer |
-|-----------|
-| :E        |
+| `?engineer` |
+|-------------|
+| :E          |
 
 ### Part 2
 The next step is to find the person that `?engineer` reports to. We will bind that to `?manager`:
@@ -338,9 +338,17 @@ The next step is to find the person that `?engineer` reports to. We will bind th
 ![Engineer's Manager](/threatgrid/asami/wiki/images/engineer-report.png)
 
 This will bind to all of the `:reports-to` edges, but because `?engineer` is currently bound to a single value of _**:E**_ then this is the only binding that gets through:
-| ?engineer | ?manager |
-|-----------|----------|
-| :E        | :C       |
+| `?engineer` (pattern 1) | `?engineer` (pattern 2) | `?manager` (pattern 2) |
+|-------------------------|-------------------------|------------------------|
+|                         | ❌ ~~:B~~               | ❌ ~~:A~~              |
+|                         | ❌ ~~:C~~               | ❌ ~~:B~~              |
+|                         | ❌ ~~:D~~               | ❌ ~~:C~~              |
+| :E                      | :E                      | :C                     |
+
+So the bindings after this first join are:
+| `?engineer` | `?manager` |
+|-------------|------------|
+| :E          | :C         |
 
 ### Part 3
 Finally, we can get the title of the `?manager`:
@@ -350,9 +358,18 @@ Finally, we can get the title of the `?manager`:
 ![Manager's Title](/threatgrid/asami/wiki/images/manager-title.png)
 
 This will bind to every node with a title, but again, the `?manager` variable has a single binding of _**:C**_, so this is all that gets through:
-| ?engineer | ?manager | ?title                |
-|-----------|----------|-----------------------|
-| :E        | :C       | "Engineering Manager" |
+| `?engineer` | `?manager` (pattern 2) | `?manager` (pattern 3) | `?title` (pattern 3)  |
+|-------------|------------------------|------------------------|-----------------------|
+|             |                        | ❌ ~~:A~~              | ~~"CEO"~~             |
+|             |                        | ❌ ~~:B~~              | ~~"CTO"~~             |
+| :E          | :C                     | :C                     | "Engineering Manager" |
+|             |                        | ❌ ~~:D~~              | ~~"QA Engineering"~~  |
+|             |                        | ❌ ~~:E~~              | ~~"Engineer"~~        |
+
+The bindings after this second join are:
+| `?engineer` | `?manager` | `?title`              |
+|-------------|------------|-----------------------|
+| :E          | :C         | "Engineering Manager" |
 
 ### Result
 The final expression contains all three of these patterns joined to select the required part of the graph.
@@ -360,3 +377,10 @@ The final expression contains all three of these patterns joined to select the r
 `[ ?engineer  :title  "Engineer" ] [ ?engineer  :reports-to  ?manager ] [ ?manager  :title  ?title ]`
 
 ![Engineering Manager](/threatgrid/asami/wiki/images/engineering-manager.png)
+
+These patterns gave us the final bindings of the joins:
+| `?engineer` | `?manager` | `?title`              |
+|-------------|------------|-----------------------|
+| :E          | :C         | "Engineering Manager" |
+
+Inspecting the value of the `?title` variable provides the answer.
