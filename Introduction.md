@@ -97,4 +97,6 @@ A group of statements like this provides the complete description for a graph. U
 | E &nbsp;&nbsp; last-name &nbsp;&nbsp; "Mercy" |
 | E &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineer" |
 
+If we use this information to build a picture, we can reconstruct the original graph image or something very close. Remember that it doesn't matter how a graph image is laid out, so long as it has all of the correct nodes and edges.
+
 The information here is very dense, but it is ideal for computers. It also follows a simple pattern that we can use when accessing the data.
