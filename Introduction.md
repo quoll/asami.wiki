@@ -7,6 +7,7 @@ Asami is a graph database, which may be a new approach to data management for so
 - [Entities](#entities)
 - [Triples](#triples)
 - [Patterns](#patterns)
+  * [Variables](#variables)
   * [Multiple Answers](#multiple-answers)
     - [Another Example](#another-example)
 - [Joins](#joins)
@@ -139,11 +140,15 @@ If we compare this to the graph with the organization chart, this will match the
 | :D &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Jenny" |
 | :E &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Mary" |
 
+Finding which statements in a graph will match a pattern is called _Resolving_ the pattern.
+
+## Variables
+
 Now that we have matched a pattern to triples, we want to see what was in them. To get this information, we can attach a _variable_ to the blank spaces. When the pattern matches a triple then the variable in a position will be set to the value in that position.
 
-Variables are represented as a name with a `?` character at the front. Let's look at a pattern with just one space. This pattern looks for the _**:first-name**_ of node _**:E**_. The empty space in this pattern is marked by the variable `?n`:
+Let's look at a pattern with just one space. This pattern looks for the _**:first-name**_ of node _**:E**_.
 
-`[ :E  :first-name  ?n ]`
+`[ :E  :first-name  _ ]`
 
 When this pattern is applied to the graph it matches just a single statement in the graph. We can see the relevant part of the graph here:
 
@@ -151,7 +156,11 @@ When this pattern is applied to the graph it matches just a single statement in 
 
 `:E :first-name "Mary"`
 
-So the variable `?n` will be made equal to `"Mary"`.
+The blank space in this pattern can be replaced by a variable so that we can access the data that was found. Variables are represented as a name with a `?` character at the front. We can re-write the pattern to use the variable `?n` in the blank space:
+
+`[ :E  :first-name  ?n ]`
+
+So when this pattern is resolved against the graph the variable `?n` will be made equal to `"Mary"`.
 
 ## Multiple Answers
 Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the _**:first-name**_s again. This time, we will name both the first and last node positions with the variables `?node` and `?n`:
@@ -202,11 +211,122 @@ When this pattern is applied to the graph, it will match the single statement in
 
 `:D  :last-name  "James"`
 
-So the result is this binding:
+So the result is this single binding:
 
-`?edge=:last-name`
+`?edge = :last-name`
 
 # Joins
-A _**Join**_ is the process of connecting multiple patterns to answer a more complex answer from a graph.
+A _**Join**_ is the process of connecting multiple patterns to answer a more complex question of a graph.
 
-For instance, say we want to know what Jenny's title is. If we look at the graph, we can see that this information is available:
+For instance, say we want to know what Jenny's title is. If we look at the relevant section of the graph, we can see that this information is available from 2 statements:
+
+![Pair of Statements](/threatgrid/asami/wiki/images/jenny-title.png)
+
+```
+:D   :first-name   "Jenny"
+:D   :title        "QA Engineer"
+```
+
+Consider what we need here:
+- A statement where a node has _**:first-name**_ of _**"Jenny"**_
+- A statement where a node has a _**:title**_
+
+The pattern for the first part is:
+
+`[ ?node  :first-name  "Jenny" ]`
+
+This will lead to the statement:
+
+![Jenny's Name](/threatgrid/asami/wiki/images/jenny-name.png)
+```
+:D   :first-name   "Jenny"
+```
+This gives us the single binding:
+| `?node` |
+|---------|
+| :D      |
+
+The pattern for the second part is:
+
+`[ ?node  :title  ?title ]`
+
+This pattern resolves to these statements:
+
+![Title Statements](/threatgrid/asami/wiki/images/titles.png)
+```
+:A   :title        "CEO"
+:B   :title        "CTO"
+:C   :title        "Engineering Manager"
+:D   :title        "QA Engineer"
+:E   :title        "Engineer"
+```
+
+This gives us these variable bindings:
+| `?node` | `?title`              |
+|---------|-----------------------|
+| :A      | "CEO"                 |
+| :B      | "CTO"                 |
+| :C      | "Engineering Manager" |
+| :D      | "QA Engineer"         |
+| :E      | "Engineer"            |
+
+The resolution of the first pattern was what we were looking for, but the resolution of the second pattern gives us much more than we want. Instead, we just want the title statements for the node that we found with the pattern that looked for _**:first-name**_.
+
+This is where we can use a _Join_ operation. If two patterns share a variable, then a join will return just those results where the variables match. If the value of a binding only appears on one side of a join, then it gets discarded.
+
+Both of our patterns use a `?node` variable, so we can join these results just by writing the patterns together:
+
+`[ ?node  :first-name  "Jenny" ] [ ?node  :title  ?title ]`
+
+| `?node` (pattern 1) | `?node` (pattern 2) | `?title` (pattern 2)      |
+|---------------------|---------------------|---------------------------|
+|                     | ❌ ~~:A~~           | ~~"CEO"~~                 |
+|                     | ❌ ~~:B~~           | ~~"CTO"~~                 |
+|                     | ❌ ~~:C~~           | ~~"Engineering Manager"~~ |
+| :D                  | :D                  | "QA Engineer"             |
+|                     | ❌ ~~:E~~           | ~~"Engineer"~~            |
+
+The final result is a single binding:
+
+| `?node` | `?title`      |
+|---------|---------------|
+| :D      | "QA Engineer" |
+
+The answer that we are looking for is in the binding for `?title`. The `?node` value is not needed here
+
+## Multiple Joins
+
+By having a variable representing nodes in the graph, multiple joins can be used to step from one node to another.
+
+Let's try answering the question, "What is the title of the person the Engineer reports to?"
+
+- First find the node representing the person with the title "Engineer".
+- Then find the person they report to.
+- Get the title of this person.
+
+We can get the node representing the engineer, and bind that to the variable `?engineer`:
+
+`[ ?engineer  :title  "Engineer" ]`
+
+This will return a single binding of:
+| ?engineer |
+|-----------|
+| :E        |
+
+The next step is to find the person that `?engineer` reports to. We will bind that to `?manager`:
+
+`[ ?engineer  :reports-to  ?manager ]`
+
+This will bind to all of the `:reports-to` edges, but because `?engineer` is currently bound to a single value of _**:E**_ then this is the only binding that gets through:
+| ?engineer | ?manager |
+|-----------|----------|
+| :E        | :C       |
+
+Finally, we can get the title of the `?manager`:
+
+`[ ?manager  :title  ?title ]`
+
+This will bind to every node with a title, but again, the `?manager` variable has a single binding of _**:C**_, so this is all that gets through:
+| ?engineer | ?manager | ?title                |
+|-----------|----------|-----------------------|
+| :E        | :C       | "Engineering Manager" |
