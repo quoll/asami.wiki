@@ -21,6 +21,7 @@ Asami is a graph database, which may be a new approach to data management for so
     - [Part 3](#part-3)
     - [Result](#result)
 - [Queries](#queries)
+  * [API](#api)
   * [Examples](#examples)
 
 # Graph Data
