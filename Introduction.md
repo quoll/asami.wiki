@@ -120,45 +120,66 @@ The information here is very dense, but it is ideal for computers. It also follo
 # Patterns
 When we want to access data in a graph, we use an approach called a _**pattern**_.
 
-A graph pattern looks like a triple, but with one or more of the elements not filled in. These spaces will be given a name called a _variable_. These variables will be used to access the data that we are looking for. Variables are represented as a name with a `?` character at the front.
+A graph pattern looks like a triple, but with one or more of the elements not filled in. It acts as a template that matches any triples with matching elements. For now, we will mark the empty elements with an underscore character: `_`
 
-For instance, the following pattern looks for the first-name of node _**:E**_. The variable in the pattern is `?n`:
+For instance, this pattern will match all triples that describe a _**:first-name**_:
+
+`[ _ :first-name _ ]`
+
+If we compare this to the graph with the organization chart, this will match the following statements from the graph (remembering that statements are triples):
+
+
+![Matching Statements](/threatgrid/asami/wiki/images/first-names.png)
+
+| Graph Statements                               |
+|------------------------------------------------|
+| :A &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Sally" |
+| :B &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Lori" |
+| :C &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Carly" |
+| :D &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Jenny" |
+| :E &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Mary" |
+
+Now that we have matched a pattern to triples, we want to see what was in them. To get this information, we can attach a _variable_ to the blank spaces. When the pattern matches a triple then the variable in a position will be set to the value in that position.
+
+Variables are represented as a name with a `?` character at the front. Let's look at a pattern with just one space. This pattern looks for the _**:first-name**_ of node _**:E**_. The empty space in this pattern is marked by the variable `?n`:
 
 `[ :E  :first-name  ?n ]`
 
-The pattern can be applied to the graph to find all the statements that match it, and will fill in the variables. In this case, the pattern matches the statement:
+When this pattern is applied to the graph it matches just a single statement in the graph:
+
+![Single Statement](/threatgrid/asami/wiki/images/mary.png)
 
 `:E :first-name "Mary"`
 
 So the variable `?n` will be made equal to `"Mary"`.
 
 ## Multiple Answers
-Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the titles in the graph:
+Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the _**:first-name**_s again. This time, we will name both the first and last node positions with the variables `?node` and `?n`:
 
-`[?node  :title  ?t]`
+`[?node  :first-name  ?n]`
 
-This matches a series of statements:
+This matches the statements we saw earlier:
 
 ```
-:A   :title   "CEO"
-:B   :title   "CTO"
-:C   :title   "Engineering Manager"
-:D   :title   "QA Engineer"
-:E   :title   "Engineer"
+:A   :first-name   "Sally"
+:B   :first-name   "Lori"
+:C   :first-name   "Carly"
+:D   :first-name   "Jenny"
+:E   :first-name   "Mary"
 ```
 
-The series leads to a series of values for `?node` and `?t`:
+But because we have now attached variables to the blank parts of the pattern, the result leads to a series of values for `?node` and `?n`:
 ```
-?node=:A  ?t="CEO"
-?node=:B  ?t="CTO"
-?node=:C  ?t="Engineering Manager"
-?node=:D  ?t="QA Engineer"
-?node=:E  ?t="Engineer"
+?node = :A    ?n = "Sally"
+?node = :B    ?n = "Lori"
+?node = :C    ?n = "Carly"
+?node = :D    ?n = "Jenny"
+?node = :E    ?n = "Mary"
 ```
+ 
+The variables in each of these values are connected to each other, so when `?node` is _**:A**_ then `?n` is _**"Sally"**_, and when `?node` is _**:B**_ then `?n` is _**"Lori"**_. We call each of these variable/value groups a _**binding**_. Within a binding, each variable is _**bound**_.
 
-The variables in each of these values are connected, so when `?node` is _**:A**_ then `?t` is _**"CEO"**_, and when `?node` is _**:B**_ then `?t` is _**"CTO"**_. We call each of these variable/value groups a _**binding**_. Within a binding, each variable is _**bound**_.
-
-So in the first binding the `?node` is bound to _**:A**_ and the `?t` is bound to _**"CEO"**_. In the last binding the `?node` is bound to _**:E**_ and the `?t` is bound to _**"Engineer"**_.
+So in the first binding the `?node` is bound to _**:A**_ and the `?n` is bound to _**"Sally"**_. In the last binding the `?node` is bound to _**:E**_ and the `?n` is bound to _**"Mary"**_.
 
 The result of matching a pattern to a graph is a _**set of bindings**_. In this case, the set of bindings is 5 long.
 
@@ -169,21 +190,23 @@ Using what we have seen so far, we can try to answer the question, "Is 'James' a
 
 - We know that _**:first-name**_ and _**:last-name**_ refer to strings like _**"James"**_ that will appear at the end of a pattern. So the pattern should end with _**"James"**_.
 - We know that _**:first-name**_ and _**:last-name**_ are edge names, and edge names appear in the middle of a pattern. We don't know which one we're going to get, so we will need a variable to put here. That variable will get the answer.
-- We don't know which nodes will appear at the start of the statements. So we will need a variable at the start. However, we don't care what these values are.
+- We don't know which nodes will appear at the start of the statements. So we will need a variable at the start. However, we don't care what these values are. We can name it something like `?node`, or we can just leave it unnamed with `_`.
 
 This gives us the following pattern:
 
-`[ ?node  ?edge  "James" ]`
+`[ _  ?edge  "James" ]`
 
-When this pattern is applied to the graph, it will match the single statement:
+When this pattern is applied to the graph, it will match the single statement in the graph:
+
+![Single Statement](/threatgrid/asami/wiki/images/last-name-james.png)
 
 `:D  :last-name  "James"`
 
 So the result is this binding:
 
-`?node=:D  ?edge=:last-name`
+`?edge=:last-name`
 
 # Joins
 A _**Join**_ is the process of connecting multiple patterns to answer a more complex answer from a graph.
 
-_TODO_
+For instance, say we want to know what Jenny's title is. If we look at the graph, we can see that this information is available:
