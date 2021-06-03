@@ -6,6 +6,8 @@ Asami is a graph database, which may be a new approach to data management for so
   * [Labels](#labels)
 - [Entities](#entities)
 - [Triples](#triples)
+- [Patterns](#patterns)
+  * [Multiple Answers](#multiple-answers)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -100,3 +102,48 @@ A group of statements like this provides the complete description for a graph. U
 If we use this information to build a picture, we can reconstruct the original graph image or something very close. Remember that it doesn't matter how a graph image is laid out, so long as it has all of the correct nodes and edges.
 
 The information here is very dense, but it is ideal for computers. It also follows a simple pattern that we can use when accessing the data.
+
+# Patterns
+When we want to access data in a graph, we use an approach called a _**pattern**_.
+
+A graph pattern looks like a triple, but with one or more of the elements not filled in. These spaces will be given a name called a _variable_. These variables will be used to access the data that we are looking for. Variables are represented as a name with a `?` character at the front.
+
+For instance, the following pattern looks for the first-name of node _**E**_. The variable in the pattern is `?n`:
+
+`[ E  first-name  ?n ]`
+
+The pattern can be applied to the graph to find all the statements that match it, and will fill in the variables. In this case, the pattern matches the statement:
+
+`E first-name "Mary"`
+
+So the variable `?n` will be made equal to `"Mary"`.
+
+## Multiple Answers
+Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the titles in the graph:
+
+`[?node  title  ?t]`
+
+This matches a series of statements:
+
+```
+A   title   "CEO"
+B   title   "CTO"
+C   title   "Engineering Manager"
+D   title   "QA Engineer"
+E   title   "Engineer"
+```
+
+The series leads to a series of values for `?node` and `?t`:
+```
+?node=A  ?t="CEO"
+?node=B  ?t="CTO"
+?node=C  ?t="Engineering Manager"
+?node=D  ?t="QA Engineer"
+?node=E  ?t="Engineer"
+```
+
+The variables in each of these values are connected, so when `?node` is _**A**_ then `?t` is _**"CEO"**_, and when `?node` is _**B**_ then `?t` is _**"CTO"**_. We call each of these variable/value groups a _**binding**_. Within a binding, each variable is _**bound**_. So in the first binding the `?node` is bound to _**A**_ and the `?t` is bound to _**"CEO"**_. In the last binding the `?node` is bound to _**E**_ and the `?t` is bound to _**"Engineer"**_.
+
+The result of matching a pattern to a graph is a _**set of bindings**_. In this case, the set of bindings is 5 long.
+
+In fact, whenever a pattern returns only a single result, like in the previous section, it will also be a set of bindings. But as we saw, that set was only one binding long.
