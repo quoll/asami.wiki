@@ -393,7 +393,9 @@ For instance, in the [last section](#multiple-joins) we developed an expression 
 
 `[:find ?title :where [?engineer :title "Engineer"] [?engineer :reports-to ?manager] [?manager :title ?title]]`
 
-This is just the patterns as the `:where` clause, and the required `?title` as the desired output in the `:find` clause. The `?engineer` and `?manager` variables can also appear in the `:find` clause, but they are not needed, so they have been left out.
+This has placed the patterns as the `:where` clause, and the required `?title` as the desired output in the `:find` clause.
+
+The `?engineer` and `?manager` variables can also appear in the `:find` clause, but they are not needed, so they have been left out.
 
 ## API
 
