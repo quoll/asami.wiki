@@ -20,6 +20,8 @@ Asami is a graph database, which may be a new approach to data management for so
     - [Part 2](#part-2-1)
     - [Part 3](#part-3)
     - [Result](#result)
+- [Queries](#queries)
+  * [Examples](#examples)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -384,3 +386,51 @@ These patterns gave us the final bindings of the joins:
 | :E          | :C         | "Engineering Manager" |
 
 Inspecting the value of the `?title` variable provides the answer.
+
+# Queries
+To find data in a graph, we perform a _Query_. This is basically everything we have looked at so far, along with a description of the variables that we want to read.
+
+The basic structure for a simple query in Asami is:
+
+`[:find` _variables_ `:where` _patterns_`]`
+
+The _patterns_ are simply the patterns already discussed. Adding more patterns leads to more joins between the patterns. The _variables_ describe which of the bound variables we are interested in. The whole thing appears as a vector.
+
+For instance, in the [last section](#multiple-joins) we developed an expression of graph patterns that will find the title of the person the engineer reports to. The query for this would be:
+
+`[:find ?title :where [?engineer :title "Engineer"] [?engineer :reports-to ?manager] [?manager :title ?title]]`
+
+This is just the patterns as the `:where` clause, and the required `?title` as the desired output in the `:find` clause. The `?engineer` and `?manager` variables can also appear in the `:find` clause, but they are not needed, so they have been left out.
+
+## Examples
+Some other examples of simple queries:
+
+* Get a list of all the titles
+
+`[:find ?title :where [_ :title ?title]]`
+| `?title`              |
+|-----------------------|
+| "CEO"                 |
+| "CTO"                 |
+| "Engineering Manager" |
+| "QA Engineer"         |
+| "Engineer"            |
+
+* Get the full names of all the people
+
+`[:find ?fname ?lname :where [?person :first-name ?fname] [?person :last-name ?lname]]`
+| `?fname` | `?lname`|
+|----------|---------|
+| "Sally"  | "Smith" |
+| "Lori"   | "Luck"  |
+| "Carly"  | "Cool"  |
+| "Jenny"  | "James" |
+| "Mary"   | "Mercy" |
+
+* Get the first names of the people who report to the Engineering Manager
+
+`[:find ?name :where [?manager :title "Engineering Manager"] [?person :reports-to ?manager] [?person :first-name ?name]]`
+| `?fname` |
+|----------|
+| "Jenny"  |
+| "Mary"   |
