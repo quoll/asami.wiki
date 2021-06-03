@@ -56,6 +56,8 @@ This diagram shows how entities can group a lot of information together in the g
 
 This is identical information as in the previous diagram, but instead of nodes being associated with complex data structures, every node represents only a single unit of information. Some are strings, while others provide a point to represent a group of information. These other nodes also need labels, so they have each been assigned a letter.
 
+You may have noticed that the edge and node labels all start with a `:` character. Asami is a Clojure database, and this is the syntax of a Clojure keyword. Other types of labels can be used, but keywords are very common and easy. We will stick to them here for consistency.
+
 # Triples
 While the graph images above are clear in their structure, they have several limitations. As the amount of information expands, the size of the graph can grow significantly. The details and labels can get lost. For instance, there is no way to provide labels in the following graph without the image becoming enormous.
 
@@ -67,37 +69,47 @@ The representation for basic graph information is a representation of the 3 elem
 
 _start-node_ → _edge_ → _end-node_
 
-These elements form a single **_statement_**, or **_triple_**. For instance, the edge:
+These elements form a single **_statement_**, or **_triple_**. The 3 parts of a statement are given different names by different databases. For instance, in the [Datomic database](https://www.datomic.com/) the elements are called:
+
+_entity_ → _attribute_ → _value_
+
+In [Resource Description Framework (RDF) databases](https://www.w3.org/TR/rdf11-concepts/), they are called:
+
+_subject_ → _predicate_ → _object_
+
+It doesn't matter if you use _entity/attribute/value_ or _subject/predicate/object_ as they mean the same thing.
+
+To see how these statements work, consider the edge:
 
 ![A Single Edge](/threatgrid/asami/wiki/images/statement.png)
 
-Is represented with the statement:
+This is represented with the statement:
 
-_**B**_ &nbsp;&nbsp; _**first-name**_ &nbsp;&nbsp; _**"Lori"**_
+_**:B**_ &nbsp;&nbsp; _**:first-name**_ &nbsp;&nbsp; _**"Lori"**_
 
 A group of statements like this provides the complete description for a graph. Using this we can represent the entire Organization Chart from above with the following statements:
 
 | Graph Statements                               |
 |------------------------------------------------|
-| A &nbsp;&nbsp; first-name &nbsp;&nbsp; "Sally" |
-| A &nbsp;&nbsp; last-name &nbsp;&nbsp; "Smith" |
-| A &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CEO" |
-| B &nbsp;&nbsp; reports-to &nbsp;&nbsp; A |
-| B &nbsp;&nbsp; first-name &nbsp;&nbsp; "Lori" |
-| B &nbsp;&nbsp; last-name &nbsp;&nbsp; "Luck" |
-| B &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CTO" |
-| C &nbsp;&nbsp; reports-to &nbsp;&nbsp; B |
-| C &nbsp;&nbsp; first-name &nbsp;&nbsp; "Carly" |
-| C &nbsp;&nbsp; last-name &nbsp;&nbsp; "Cool" |
-| C &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineering Manager" |
-| D &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
-| D &nbsp;&nbsp; first-name &nbsp;&nbsp; "Jenny" |
-| D &nbsp;&nbsp; last-name &nbsp;&nbsp; "James" |
-| D &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "QA Engineer" |
-| E &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
-| E &nbsp;&nbsp; first-name &nbsp;&nbsp; "Mary" |
-| E &nbsp;&nbsp; last-name &nbsp;&nbsp; "Mercy" |
-| E &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineer" |
+| :A &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Sally" |
+| :A &nbsp;&nbsp; :last-name &nbsp;&nbsp; "Smith" |
+| :A &nbsp;&nbsp; :title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CEO" |
+| :B &nbsp;&nbsp; :reports-to &nbsp;&nbsp; :A |
+| :B &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Lori" |
+| :B &nbsp;&nbsp; :last-name &nbsp;&nbsp; "Luck" |
+| :B &nbsp;&nbsp; :title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CTO" |
+| :C &nbsp;&nbsp; :reports-to &nbsp;&nbsp; :B |
+| :C &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Carly" |
+| :C &nbsp;&nbsp; :last-name &nbsp;&nbsp; "Cool" |
+| :C &nbsp;&nbsp; :title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineering Manager" |
+| :D &nbsp;&nbsp; :reports-to &nbsp;&nbsp; :C |
+| :D &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Jenny" |
+| :D &nbsp;&nbsp; :last-name &nbsp;&nbsp; "James" |
+| :D &nbsp;&nbsp; :title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "QA Engineer" |
+| :E &nbsp;&nbsp; :reports-to &nbsp;&nbsp; :C |
+| :E &nbsp;&nbsp; :first-name &nbsp;&nbsp; "Mary" |
+| :E &nbsp;&nbsp; :last-name &nbsp;&nbsp; "Mercy" |
+| :E &nbsp;&nbsp; :title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineer" |
 
 If we use this information to build a picture, we can reconstruct the original graph image or something very close. Remember that it doesn't matter how a graph image is laid out, so long as it has all of the correct nodes and edges.
 
@@ -108,42 +120,64 @@ When we want to access data in a graph, we use an approach called a _**pattern**
 
 A graph pattern looks like a triple, but with one or more of the elements not filled in. These spaces will be given a name called a _variable_. These variables will be used to access the data that we are looking for. Variables are represented as a name with a `?` character at the front.
 
-For instance, the following pattern looks for the first-name of node _**E**_. The variable in the pattern is `?n`:
+For instance, the following pattern looks for the first-name of node _**:E**_. The variable in the pattern is `?n`:
 
-`[ E  first-name  ?n ]`
+`[ :E  :first-name  ?n ]`
 
 The pattern can be applied to the graph to find all the statements that match it, and will fill in the variables. In this case, the pattern matches the statement:
 
-`E first-name "Mary"`
+`:E :first-name "Mary"`
 
 So the variable `?n` will be made equal to `"Mary"`.
 
 ## Multiple Answers
 Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the titles in the graph:
 
-`[?node  title  ?t]`
+`[?node  :title  ?t]`
 
 This matches a series of statements:
 
 ```
-A   title   "CEO"
-B   title   "CTO"
-C   title   "Engineering Manager"
-D   title   "QA Engineer"
-E   title   "Engineer"
+:A   :title   "CEO"
+:B   :title   "CTO"
+:C   :title   "Engineering Manager"
+:D   :title   "QA Engineer"
+:E   :title   "Engineer"
 ```
 
 The series leads to a series of values for `?node` and `?t`:
 ```
-?node=A  ?t="CEO"
-?node=B  ?t="CTO"
-?node=C  ?t="Engineering Manager"
-?node=D  ?t="QA Engineer"
-?node=E  ?t="Engineer"
+?node=:A  ?t="CEO"
+?node=:B  ?t="CTO"
+?node=:C  ?t="Engineering Manager"
+?node=:D  ?t="QA Engineer"
+?node=:E  ?t="Engineer"
 ```
 
-The variables in each of these values are connected, so when `?node` is _**A**_ then `?t` is _**"CEO"**_, and when `?node` is _**B**_ then `?t` is _**"CTO"**_. We call each of these variable/value groups a _**binding**_. Within a binding, each variable is _**bound**_. So in the first binding the `?node` is bound to _**A**_ and the `?t` is bound to _**"CEO"**_. In the last binding the `?node` is bound to _**E**_ and the `?t` is bound to _**"Engineer"**_.
+The variables in each of these values are connected, so when `?node` is _**:A**_ then `?t` is _**"CEO"**_, and when `?node` is _**:B**_ then `?t` is _**"CTO"**_. We call each of these variable/value groups a _**binding**_. Within a binding, each variable is _**bound**_.
+
+So in the first binding the `?node` is bound to _**:A**_ and the `?t` is bound to _**"CEO"**_. In the last binding the `?node` is bound to _**:E**_ and the `?t` is bound to _**"Engineer"**_.
 
 The result of matching a pattern to a graph is a _**set of bindings**_. In this case, the set of bindings is 5 long.
 
 In fact, whenever a pattern returns only a single result, like in the previous section, it will also be a set of bindings. But as we saw, that set was only one binding long.
+
+### Another Example
+Using what we have seen so far, we can try to answer the question, "Is 'James' a first name or a last name?"
+
+- We know that _**:first-name**_ and _**:last-name**_ refer to strings like _**"James"**_ that will appear at the end of a pattern. So the pattern should end with _**"James"**_.
+- We know that _**:first-name**_ and _**:last-name**_ are edge names, and edge names appear in the middle of a pattern. We don't know which one we're going to get, so we will need a variable to put here. That variable will get the answer.
+- We don't know which nodes will appear at the start of the statements. So we will need a variable at the start. However, we don't care what these values are.
+
+This gives us the following pattern:
+
+`[ ?node  ?edge  "James" ]`
+
+When this pattern is applied to the graph, it will match the single statement:
+
+`:D  :last-name  "James"`
+
+So the result is this binding:
+
+`?node=:D  ?edge=:last-name`
+
