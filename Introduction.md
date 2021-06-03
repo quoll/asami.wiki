@@ -8,6 +8,8 @@ Asami is a graph database, which may be a new approach to data management for so
 - [Triples](#triples)
 - [Patterns](#patterns)
   * [Multiple Answers](#multiple-answers)
+    - [Another Example](#another-example)
+- [Joins](#joins)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -181,3 +183,7 @@ So the result is this binding:
 
 `?node=:D  ?edge=:last-name`
 
+# Joins
+A _**Join**_ is the process of connecting multiple patterns to answer a more complex answer from a graph.
+
+_TODO_
