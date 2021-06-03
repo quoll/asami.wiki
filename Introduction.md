@@ -59,7 +59,7 @@ While the graph images above are clear in their structure, they have several lim
 
 ![Complex Graph - from Ryerson University](/threatgrid/asami/wiki/images/complex.jpg)
 
-At the same time, the graph information has to be stored in a computer where it can be accessed in an efficient manner. This is done by storing the information necessary for the graph and nothing more.
+At the same time, the graph information has to be stored in a computer where it can be accessed in an efficient manner. This is done by storing only the information necessary for the graph.
 
 The representation for basic graph information is a representation of the 3 elements of an edge:
 
@@ -73,7 +73,7 @@ Is represented with the statement:
 
 _**B**_ &nbsp;&nbsp; _**first-name**_ &nbsp;&nbsp; _**"Lori"**_
 
-A group of statements provides the complete description for a graph. Using this we can represent the entire Organization Chart from above with the following statements:
+A group of statements like this provides the complete description for a graph. Using this we can represent the entire Organization Chart from above with the following statements:
 
 | Graph Statements                               |
 |------------------------------------------------|
