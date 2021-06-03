@@ -41,4 +41,10 @@ Labeling some of the previous graph, we could get something like this:
 Labeled, directed graphs form the basic structure of graph databases.
 
 # Entities
-Different graph databases make different choices about how they store their graph information.
+Different graph databases make different choices about how they store their graph information. A common approach is for each node in the graph to be an object that has multiple attributes on it. We see this sort of thing in the [Neo4J Graph Database](https://neo4j.com/).
+
+Using this approach, let's add some details to the organization chart we had a moment ago.
+
+![An Org Chart with Detailed Entities](/threatgrid/asami/wiki/images/EntityGraph.png)
+
+This diagram shows how entities can group a lot of information together in the graph. However, Asami and other graph databases actually break this information down into basic graph structure. The information is identical, but it just gets managed a little differently.
