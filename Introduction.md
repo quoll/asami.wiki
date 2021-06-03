@@ -295,11 +295,7 @@ Both of our patterns use a `?node` variable, so we can join these results just b
 
 | `?node` (pattern 1) | `?node` (pattern 2) | `?title` (pattern 2)      |
 |---------------------|---------------------|---------------------------|
-|                     | ❌ ~~:A~~           | ~~"CEO"~~                 |
-|                     | ❌ ~~:B~~           | ~~"CTO"~~                 |
-|                     | ❌ ~~:C~~           | ~~"Engineering Manager"~~ |
 | :D                  | :D                  | "QA Engineer"             |
-|                     | ❌ ~~:E~~           | ~~"Engineer"~~            |
 
 The final result is a single binding:
 
@@ -316,7 +312,7 @@ By having a variable representing nodes in the graph, multiple joins can be used
 ### Goal
 Let's try answering the question, "What is the title of the person the Engineer reports to?"
 
-- First find the node representing the person with the title "Engineer".
+- First, find the node representing the person with the title "Engineer".
 - Then find the person they report to.
 - Get the title of this person.
 
@@ -344,9 +340,6 @@ The next step is to find the person that `?engineer` reports to. We will bind th
 This image shows all the _**:reports-to**_ statements in the graph, but because the `?engineer` is currently bound to a single value of _**:E**_ then only a single statement will match the join. This is shown in bold in the graph image above.
 | `?engineer` (pattern 1) | `?engineer` (pattern 2) | `?manager` (pattern 2) |
 |-------------------------|-------------------------|------------------------|
-|                         | ❌ ~~:B~~               | ❌ ~~:A~~              |
-|                         | ❌ ~~:C~~               | ❌ ~~:B~~              |
-|                         | ❌ ~~:D~~               | ❌ ~~:C~~              |
 | :E                      | :E                      | :C                     |
 
 So the bindings after this first join are:
@@ -364,11 +357,7 @@ Finally, we can get the title of the `?manager`:
 We see here all the _**:title**_ statements in the graph, but again, the `?manager` variable has a single binding of _**:C**_. The resulting statement is shown in bold, and this is the only binding that gets through:
 | `?engineer` | `?manager` (pattern 2) | `?manager` (pattern 3) | `?title` (pattern 3)  |
 |-------------|------------------------|------------------------|-----------------------|
-|             |                        | ❌ ~~:A~~              | ~~"CEO"~~             |
-|             |                        | ❌ ~~:B~~              | ~~"CTO"~~             |
 | :E          | :C                     | :C                     | "Engineering Manager" |
-|             |                        | ❌ ~~:D~~              | ~~"QA Engineering"~~  |
-|             |                        | ❌ ~~:E~~              | ~~"Engineer"~~        |
 
 The bindings after this second join are:
 | `?engineer` | `?manager` | `?title`              |
