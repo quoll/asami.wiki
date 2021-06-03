@@ -434,3 +434,19 @@ Some other examples of simple queries:
 |----------|
 | "Jenny"  |
 | "Mary"   |
+
+## Beyond Patterns
+Hopefully, this will have provided you with an understanding of graph structures and patterns for querying them. There are more operations available in queries, but these are all refinements on what has been shown here.
+
+Some examples of more advanced operations in queries are:
+- Filtering
+- Bindings
+- Parameter passing
+- Disjunctions
+- Negations
+- Aggregation
+- Aggregate Grouping
+- Transitive properties
+- Subquerying
+
+These will be covered in other pages. However, in many real-world cases queries only require simple patterns and joins.
