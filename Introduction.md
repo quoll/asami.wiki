@@ -47,4 +47,6 @@ Using this approach, let's add some details to the organization chart we had a m
 
 ![An Org Chart with Detailed Entities](/threatgrid/asami/wiki/images/EntityGraph.png)
 
-This diagram shows how entities can group a lot of information together in the graph. However, Asami and other graph databases actually break this information down into basic graph structure. The information is identical, but it just gets managed a little differently.
+This diagram shows how entities can group a lot of information together in the graph. However, Asami and other graph databases actually break this information down into a basic graph structure. The information is identical, but it just gets managed a little differently.
+
+![Standard Graph Structure](/threatgrid/asami/wiki/images/deconstructed.png)
