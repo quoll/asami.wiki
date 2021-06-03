@@ -145,7 +145,7 @@ Variables are represented as a name with a `?` character at the front. Let's loo
 
 `[ :E  :first-name  ?n ]`
 
-When this pattern is applied to the graph it matches just a single statement in the graph:
+When this pattern is applied to the graph it matches just a single statement in the graph. We can see the relevant part of the graph here:
 
 ![Single Statement](/threatgrid/asami/wiki/images/mary.png)
 
