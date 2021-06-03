@@ -339,7 +339,7 @@ The next step is to find the person that `?engineer` reports to. We will bind th
 
 ![Engineer's Manager](/threatgrid/asami/wiki/images/engineer-report.png)
 
-This will bind to all of the `:reports-to` edges, but because `?engineer` is currently bound to a single value of _**:E**_ then this is the only binding that gets through:
+This image shows all the _**:reports-to**_ statements in the graph, but because the `?engineer` is currently bound to a single value of _**:E**_ then only a single statement will match the join. This is shown in bold in the graph image above.
 | `?engineer` (pattern 1) | `?engineer` (pattern 2) | `?manager` (pattern 2) |
 |-------------------------|-------------------------|------------------------|
 |                         | ❌ ~~:B~~               | ❌ ~~:A~~              |
@@ -359,7 +359,7 @@ Finally, we can get the title of the `?manager`:
 
 ![Manager's Title](/threatgrid/asami/wiki/images/manager-title.png)
 
-This will bind to every node with a title, but again, the `?manager` variable has a single binding of _**:C**_, so this is all that gets through:
+We see here all the _**:title**_ statements in the graph, but again, the `?manager` variable has a single binding of _**:C**_. The resulting statement is shown in bold, and this is the only binding that gets through:
 | `?engineer` | `?manager` (pattern 2) | `?manager` (pattern 3) | `?title` (pattern 3)  |
 |-------------|------------------------|------------------------|-----------------------|
 |             |                        | ❌ ~~:A~~              | ~~"CEO"~~             |
@@ -377,6 +377,8 @@ The bindings after this second join are:
 The final expression contains all three of these patterns joined to select the required part of the graph.
 
 `[ ?engineer  :title  "Engineer" ] [ ?engineer  :reports-to  ?manager ] [ ?manager  :title  ?title ]`
+
+This image of the graph shows where the joined patterns matched.
 
 ![Engineering Manager](/threatgrid/asami/wiki/images/engineering-manager.png)
 
@@ -401,6 +403,18 @@ For instance, in the [last section](#multiple-joins) we developed an expression 
 `[:find ?title :where [?engineer :title "Engineer"] [?engineer :reports-to ?manager] [?manager :title ?title]]`
 
 This is just the patterns as the `:where` clause, and the required `?title` as the desired output in the `:find` clause. The `?engineer` and `?manager` variables can also appear in the `:find` clause, but they are not needed, so they have been left out.
+
+## API
+
+The `asami.core` namespace contains the functions needed to access a graph. After establishing a connection to a database, the database value can be retrieved with the function `asami.core/db`. This is then provided along with a query as the parameters for the querying function `asami.core/q`. For instance, to execute the previous query on an existing connection to a database:
+
+```clojure
+(def database (asami.core/db connection))
+(def result (asami.core/q '[:find ?title
+                            :where [?engineer :title "Engineer"]
+                                   [?engineer :reports-to ?manager]
+                                   [?manager :title ?title]] database)
+```
 
 ## Examples
 Some other examples of simple queries:
@@ -449,4 +463,6 @@ Some examples of more advanced operations in queries are:
 - Transitive properties
 - Subquerying
 
-These will be covered in other pages. However, in many real-world cases queries only require simple patterns and joins.
+Queries can also be provided as maps of clause names to their values, rather than vectors. 
+
+This will all be covered in other pages. However, in many real-world cases queries only require simple patterns and joins.
