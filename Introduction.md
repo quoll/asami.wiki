@@ -437,7 +437,7 @@ Some other examples of simple queries:
 * Get the first names of the people who report to the Engineering Manager
 
 `[:find ?name :where [?manager :title "Engineering Manager"] [?person :reports-to ?manager] [?person :first-name ?name]]`
-| `?fname` |
+| `?name` |
 |----------|
 | "Jenny"  |
 | "Mary"   |
