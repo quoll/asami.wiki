@@ -11,6 +11,15 @@ Asami is a graph database, which may be a new approach to data management for so
   * [Multiple Answers](#multiple-answers)
     - [Another Example](#another-example)
 - [Joins](#joins)
+  * [Goal](#goal)
+    - [Part 1](#part-1)
+    - [Part 2](#part-2)
+  * [Multiple Joins](#multiple-joins)
+    - [Goal](#goal-1)
+    - [Part 1](#part-1-1)
+    - [Part 2](#part-2-1)
+    - [Part 3](#part-3)
+    - [Result](#result)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -226,11 +235,12 @@ For instance, say we want to know what Jenny's title is. If we look at the relev
 :D   :first-name   "Jenny"
 :D   :title        "QA Engineer"
 ```
-
+## Goal
 Consider what we need here:
 - A statement where a node has _**:first-name**_ of _**"Jenny"**_
 - A statement where a node has a _**:title**_
 
+### Part 1
 The pattern for the first part is:
 
 `[ ?node  :first-name  "Jenny" ]`
@@ -246,6 +256,7 @@ This gives us the single binding:
 |---------|
 | :D      |
 
+### Part 2
 The pattern for the second part is:
 
 `[ ?node  :title  ?title ]`
@@ -298,35 +309,54 @@ The answer that we are looking for is in the binding for `?title`. The `?node` v
 
 By having a variable representing nodes in the graph, multiple joins can be used to step from one node to another.
 
+### Goal
 Let's try answering the question, "What is the title of the person the Engineer reports to?"
 
 - First find the node representing the person with the title "Engineer".
 - Then find the person they report to.
 - Get the title of this person.
 
+### Part 1
 We can get the node representing the engineer, and bind that to the variable `?engineer`:
 
 `[ ?engineer  :title  "Engineer" ]`
 
-This will return a single binding of:
+This resolves to find:
+
+![Engineer](/threatgrid/asami/wiki/images/title-engineer.png)
+
+Which returns a single binding of:
 | ?engineer |
 |-----------|
 | :E        |
 
+### Part 2
 The next step is to find the person that `?engineer` reports to. We will bind that to `?manager`:
 
 `[ ?engineer  :reports-to  ?manager ]`
+
+![Engineer's Manager](/threatgrid/asami/wiki/images/engineer-report.png)
 
 This will bind to all of the `:reports-to` edges, but because `?engineer` is currently bound to a single value of _**:E**_ then this is the only binding that gets through:
 | ?engineer | ?manager |
 |-----------|----------|
 | :E        | :C       |
 
+### Part 3
 Finally, we can get the title of the `?manager`:
 
 `[ ?manager  :title  ?title ]`
+
+![Manager's Title](/threatgrid/asami/wiki/images/manager-title.png)
 
 This will bind to every node with a title, but again, the `?manager` variable has a single binding of _**:C**_, so this is all that gets through:
 | ?engineer | ?manager | ?title                |
 |-----------|----------|-----------------------|
 | :E        | :C       | "Engineering Manager" |
+
+### Result
+The final expression contains all three of these patterns joined to select the required part of the graph.
+
+`[ ?engineer  :title  "Engineer" ] [ ?engineer  :reports-to  ?manager ] [ ?manager  :title  ?title ]`
+
+![Engineering Manager](/threatgrid/asami/wiki/images/engineering-manager.png)
