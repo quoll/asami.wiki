@@ -5,6 +5,7 @@ Asami is a graph database, which may be a new approach to data management for so
   * [Directed Edges](#directed-edges)
   * [Labels](#labels)
 - [Entities](#entities)
+- [Triples](#triples)
 
 # Graph Data
 When we refer to a "Graph Database" we are not referring to the sort of graph that we often see in magazines, or are generated from spreadsheets. Instead, the "graph" being referenced here is a branch of mathematics called "[Graph Theory](https://en.wikipedia.org/wiki/Graph_theory)". These graphs describe a set of items called "Nodes", which are connected with lines that are called "Edges".
@@ -50,3 +51,50 @@ Using this approach, let's add some details to the organization chart we had a m
 This diagram shows how entities can group a lot of information together in the graph. However, Asami and other graph databases actually break this information down into a basic graph structure. The information is identical, but it just gets managed a little differently.
 
 ![Standard Graph Structure](/threatgrid/asami/wiki/images/deconstructed.png)
+
+This is identical information as in the previous diagram, but instead of nodes being associated with complex data structures, every node represents only a single unit of information. Some are strings, while others provide a point to represent a group of information. These other nodes also need labels, so they have each been assigned a letter.
+
+# Triples
+While the graph images above are clear in their structure, they have several limitations. As the amount of information expands, the size of the graph can grow significantly. The details and labels can get lost. For instance, there is no way to provide labels in the following graph without the image becoming enormous.
+
+![Complex Graph - from Ryerson University](/threatgrid/asami/wiki/images/complex.jpg)
+
+At the same time, the graph information has to be stored in a computer where it can be accessed in an efficient manner. This is done by storing the information necessary for the graph and nothing more.
+
+The representation for basic graph information is a representation of the 3 elements of an edge:
+
+_start-node_ → _edge_ → _end-node_
+
+These elements form a single **_statement_**, or **_triple_**. For instance, the edge:
+
+![A Single Edge](/threatgrid/asami/wiki/images/statement.png)
+
+Is represented with the statement:
+
+_**B**_ &nbsp;&nbsp; _**first-name**_ &nbsp;&nbsp; _**"Lori"**_
+
+A group of statements provides the complete description for a graph. We can represent the entire Organization Chart from above with the following statements:
+
+| Graph Statements                               |
+|------------------------------------------------|
+| A &nbsp;&nbsp; first-name &nbsp;&nbsp; "Sally" |
+| A &nbsp;&nbsp; last-name &nbsp;&nbsp; "Smith" |
+| A &nbsp;&nbsp; title &nbsp;&nbsp; "CEO" |
+| B &nbsp;&nbsp; reports-to &nbsp;&nbsp; A |
+| B &nbsp;&nbsp; first-name &nbsp;&nbsp; "Lori" |
+| B &nbsp;&nbsp; last-name &nbsp;&nbsp; "Luck" |
+| B &nbsp;&nbsp; title &nbsp;&nbsp; "CTO" |
+| C &nbsp;&nbsp; reports-to &nbsp;&nbsp; B |
+| C &nbsp;&nbsp; first-name &nbsp;&nbsp; "Carly" |
+| C &nbsp;&nbsp; last-name &nbsp;&nbsp; "Cool" |
+| C &nbsp;&nbsp; title &nbsp;&nbsp; "Engineering Manager" |
+| D &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
+| D &nbsp;&nbsp; first-name &nbsp;&nbsp; "Jenny" |
+| D &nbsp;&nbsp; last-name &nbsp;&nbsp; "James" |
+| D &nbsp;&nbsp; title &nbsp;&nbsp; "QA Engineer" |
+| E &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
+| E &nbsp;&nbsp; first-name &nbsp;&nbsp; "Mary" |
+| E &nbsp;&nbsp; last-name &nbsp;&nbsp; "Mercy" |
+| E &nbsp;&nbsp; title &nbsp;&nbsp; "Engineer" |
+
+The information here is very dense, but it is ideal for computers. It also follows a simple pattern that we can use when querying the data.
