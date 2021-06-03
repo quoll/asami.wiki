@@ -73,28 +73,28 @@ Is represented with the statement:
 
 _**B**_ &nbsp;&nbsp; _**first-name**_ &nbsp;&nbsp; _**"Lori"**_
 
-A group of statements provides the complete description for a graph. We can represent the entire Organization Chart from above with the following statements:
+A group of statements provides the complete description for a graph. Using this we can represent the entire Organization Chart from above with the following statements:
 
 | Graph Statements                               |
 |------------------------------------------------|
 | A &nbsp;&nbsp; first-name &nbsp;&nbsp; "Sally" |
 | A &nbsp;&nbsp; last-name &nbsp;&nbsp; "Smith" |
-| A &nbsp;&nbsp; title &nbsp;&nbsp; "CEO" |
+| A &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CEO" |
 | B &nbsp;&nbsp; reports-to &nbsp;&nbsp; A |
 | B &nbsp;&nbsp; first-name &nbsp;&nbsp; "Lori" |
 | B &nbsp;&nbsp; last-name &nbsp;&nbsp; "Luck" |
-| B &nbsp;&nbsp; title &nbsp;&nbsp; "CTO" |
+| B &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "CTO" |
 | C &nbsp;&nbsp; reports-to &nbsp;&nbsp; B |
 | C &nbsp;&nbsp; first-name &nbsp;&nbsp; "Carly" |
 | C &nbsp;&nbsp; last-name &nbsp;&nbsp; "Cool" |
-| C &nbsp;&nbsp; title &nbsp;&nbsp; "Engineering Manager" |
+| C &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineering Manager" |
 | D &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
 | D &nbsp;&nbsp; first-name &nbsp;&nbsp; "Jenny" |
 | D &nbsp;&nbsp; last-name &nbsp;&nbsp; "James" |
-| D &nbsp;&nbsp; title &nbsp;&nbsp; "QA Engineer" |
+| D &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "QA Engineer" |
 | E &nbsp;&nbsp; reports-to &nbsp;&nbsp; C |
 | E &nbsp;&nbsp; first-name &nbsp;&nbsp; "Mary" |
 | E &nbsp;&nbsp; last-name &nbsp;&nbsp; "Mercy" |
-| E &nbsp;&nbsp; title &nbsp;&nbsp; "Engineer" |
+| E &nbsp;&nbsp; title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "Engineer" |
 
-The information here is very dense, but it is ideal for computers. It also follows a simple pattern that we can use when querying the data.
+The information here is very dense, but it is ideal for computers. It also follows a simple pattern that we can use when accessing the data.
