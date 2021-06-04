@@ -70,7 +70,7 @@ This diagram shows how entities can group a lot of information together in the g
 
 ![Standard Graph Structure](/threatgrid/asami/wiki/images/deconstructed.png)
 
-This is identical information as in the previous diagram, but instead of nodes being associated with complex data structures, every node represents only a single unit of information. Some are strings, while others provide a point to represent a group of information. These other nodes also need labels, so they have each been assigned a letter.
+This is identical information as in the previous diagram, but instead of nodes being associated with complex data structures, every node represents only a single unit of information. Some are strings, while others provide a point to represent a group of information. These other nodes also need labels, so they have each been assigned a letter. These labels are often assigned automatically, though [the user can choose](Transactions#entity-ids) what they will be.
 
 You may have noticed that the edge and node labels all start with a `:` character. Asami is a Clojure database, and this is the syntax of a Clojure keyword. Other types of labels can be used, but keywords are very common and easy. We will stick to them here for consistency.
 
