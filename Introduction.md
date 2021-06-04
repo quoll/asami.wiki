@@ -12,13 +12,13 @@ Asami is a graph database, which may be a new approach to data management for so
     - [Another Example](#another-example)
 - [Joins](#joins)
   * [Goal](#goal)
-    - [Part 1](#part-1)
-    - [Part 2](#part-2)
+    - [Pattern 1](#pattern-1)
+    - [Pattern 2](#pattern-2)
   * [Multiple Joins](#multiple-joins)
     - [Goal](#goal-1)
-    - [Part 1](#part-1-1)
-    - [Part 2](#part-2-1)
-    - [Part 3](#part-3)
+    - [Pattern 1](#pattern-1-1)
+    - [Pattern 2](#pattern-2-1)
+    - [Pattern 3](#pattern-3)
     - [Result](#result)
 - [Queries](#queries)
   * [API](#api)
@@ -244,7 +244,7 @@ Consider what we need here:
 - A statement where a node has _**:first-name**_ of _**"Jenny"**_
 - A statement where a node has a _**:title**_
 
-### Part 1
+### Pattern 1
 The pattern for the first part is:
 
 `[ ?node  :first-name  "Jenny" ]`
@@ -260,7 +260,7 @@ This gives us the single binding:
 |---------|
 | :D      |
 
-### Part 2
+### Pattern 2
 The pattern for the second part is:
 
 `[ ?node  :title  ?title ]`
@@ -316,7 +316,7 @@ Let's try answering the question, "What is the title of the person the Engineer 
 - Then find the person they report to.
 - Get the title of this person.
 
-### Part 1
+### Pattern 1
 We can get the node representing the engineer, and bind that to the variable `?engineer`:
 
 `[ ?engineer  :title  "Engineer" ]`
@@ -330,7 +330,7 @@ Which returns a single binding of:
 |-------------|
 | :E          |
 
-### Part 2
+### Pattern 2
 The next step is to find the person that `?engineer` reports to. We will bind that to `?manager`:
 
 `[ ?engineer  :reports-to  ?manager ]`
@@ -347,7 +347,7 @@ So the bindings after this first join are:
 |-------------|------------|
 | :E          | :C         |
 
-### Part 3
+### Pattern 3
 Finally, we can get the title of the `?manager`:
 
 `[ ?manager  :title  ?title ]`
