@@ -176,7 +176,7 @@ The blank space in this pattern can be replaced by a variable so that we can acc
 So when this pattern is resolved against the graph the variable `?n` will be made equal to `"Mary"`.
 
 ## Multiple Answers
-Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the _**:first-name**_s again. This time, we will name both the first and last node positions with the variables `?node` and `?n`:
+Most of the time a pattern will have multiple statements that it will match. In this case, the match will be a series of values for the variables in the pattern. To see this, let's look for all of the _**:first-name**_ elements again. This time, we will name both the first and last node positions with the variables `?node` and `?n`:
 
 `[?node  :first-name  ?n]`
 
