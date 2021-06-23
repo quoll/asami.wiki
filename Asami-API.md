@@ -159,7 +159,7 @@ Exports the contents of a database as a lazy sequence of statements. These can b
 ```
 clojure.lang.LazySeq@8569ce8c
 ```
-Instead, use: `(spit file (str (export-data db)))`
+Instead, use: `(spit file (prn-str (export-data db)))`
 
 Also, consider using `zuko.io/spit` as this works in node.js and web pages.
 
