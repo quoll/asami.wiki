@@ -183,4 +183,4 @@ The majority of this namespace is devoted to making Datoms behave like 5 element
 `:e :a :v :tx :added`
 
 # `asami.entities`
-This namespace converts transactions with entities into transactions of triples. It makes extensive use of the [Zuko](https://github.com/threatgrid/zuko) library for building structures. It also performs queries to identify existing entities that are being modified, and how those modifications need to occur.
+This namespace converts transactions with entities (nested map objects) into transactions of triples. It uses the `asami.entity.writer` namespace for converting entities into statements for storage, and the `asami.entity.reader` namespace for reading statements to convert them back into entities. It also performs queries to identify existing entities that are being modified, and how those modifications need to occur.
