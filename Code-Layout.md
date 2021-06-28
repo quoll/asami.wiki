@@ -20,6 +20,7 @@ This page describes the various namespaces in Asami, to help developers who may 
 * [`asami.internal`](#asamiinternal)
 * [`asami.datom`](#asamidatom)
 * [`asami.entities`](#asamientities)
+* [`asami.durable`](#asamidurable)
 
 
 # `asami.core`
@@ -184,3 +185,8 @@ The majority of this namespace is devoted to making Datoms behave like 5 element
 
 # `asami.entities`
 This namespace converts transactions with entities (nested map objects) into transactions of triples. It uses the `asami.entity.writer` namespace for converting entities into statements for storage, and the `asami.entity.reader` namespace for reading statements to convert them back into entities. It also performs queries to identify existing entities that are being modified, and how those modifications need to occur.
+
+# `asami.durable`
+This is not a namespace, but rather a directory for a number of namespaces that are a TODO item for this page.
+
+The `asami.durable` section contains implementations of the `Connection` and `Database` protocols in `asami.storage` for durable graphs (see `asami.durable.store`). At this point, the only implementation uses memory-mapped files, but it is on the roadmap to create other implementations as well.
