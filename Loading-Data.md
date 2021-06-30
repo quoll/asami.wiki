@@ -1,5 +1,15 @@
 Data can be inserted into Asami using either entities or statements.
 
+- [Entities](#entities)
+  * [EDN](#edn)
+  * [JSON](#json)
+  * [Raw JSON](#raw-json)
+- [Statements](#statements)
+  * [Triples](#triples)
+  * [Internal Nodes](#internal-nodes)
+  * [Import/Export](#importexport)
+- [Database-to-Database](#database-to-database)
+
 # Entities
 Entities are just the name given to objects that are defined as maps of keys to values. This is a common format for data in [JSON](https://www.json.org/json-en.html) or [EDN](https://www.json.org/json-en.html) formats, which is often available in files or from data APIs.
 
@@ -43,11 +53,11 @@ JSON files can be loaded in the same way as EDN, typically converting keys to Cl
 [{"id": "bennet",
   "type": "family",
   "name": "Bennet",
-  "children"": [{"name": "Jane"},
-                {"name": "Elizabeth"},
-                {"name": "Mary"},
-                {"name": "Catherine"},
-                {"name": "Lydia"}]},
+  "children": [{"name": "Jane"},
+               {"name": "Elizabeth"},
+               {"name": "Mary"},
+               {"name": "Catherine"},
+               {"name": "Lydia"}]},
  {"id": "bingley",
   "type": "family",
   "name": "Bingley",
@@ -125,7 +135,7 @@ The resulting data now uses strings as attributes, which will change the format 
        conn)
 ```
 
-## Statements
+# Statements
 Asami statements can be represented directly as `:db/add` operations. These can also appear in a transaction sequence.
 
 For instance, this data structure has 2 entities which refer to the same 3rd entity:
@@ -176,7 +186,7 @@ Loading a file containing a sequence like this can be done by:
 (d/transact conn {:tx-data data}))
 ```
 
-### Triples
+## Triples
 An alternative to `:db/add` statements is when all the data is in a triple form. In this case, they can be sent directly using `:tx-triples` instead of `:tx-data`.
 
 The above data in triple form would appear as:
@@ -243,7 +253,7 @@ The data can be imported into another database connection. In this case, it must
 (d/import-data conn2 (slurp "export.edn"))
 ```
 
-### Database-to-database
+# Database-to-Database
 Data may also be sent directly from one database directly to another. For instance, the value of a local database from some time in the past could be sent to an in memory database to experiment with:
 ```clojure
 (require '[asami.core :as d])
