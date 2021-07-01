@@ -3,7 +3,7 @@ If you are unfamiliar with graph databases and graph queries, start with the [In
 
 The links on the right provide documentation for how to use Asami, along with the graph data structures and how the API interacts with them.
 
-For developers who want to understand Asami, look at the [Code Layout](Dev:-1.-Code-Layout) page.
+For developers who want to understand Asami, look at the [Code Layout](https://github.com/threatgrid/asami/wiki/Dev:-1.-Code-Layout) page.
 
 ## Background
 Asami is a project that evolved from simple data storage in the [Naga rules system](https://github.com/threatgrid/naga).
