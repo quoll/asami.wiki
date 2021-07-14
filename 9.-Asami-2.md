@@ -1,5 +1,3 @@
-**Asami 2.0.0 is currently in Alpha.**
-
 Asami 2 includes a Durable storage system. This is enabled with the URIs that use the scheme `asami:local`
 
 For instance:
