@@ -40,7 +40,7 @@ These are managed by keeping all old databases in a list inside the `Connection`
 
 Each `Database` also keeps its history. Structurally, this is the same list that the `Connection` uses, without the latest `Database` at the start (this avoids a reference loop, which can't be done with immutable data). The structure for this is shown here:
 
-![Connection, Database, and Graph relationships](/threatgrid/asami/wiki/images/Connection.png)
+![Connection, Database, and Graph relationships](/quoll/asami/wiki/images/Connection.png)
 
 The remaining functions are mostly relatively light wrappers around the code that actually does the work in other namespaces. `transact-data` is probably the most complex of these, as it modifies the history list on a connection.# `asami.datom`
 This defines the `Datom` type. It's not really important to Asami, but it helps in presenting data in a Datomic-compatible way. Datoms implement protocols so that they behave like a vector, but unlike a vector they are printed using their own `toString` operation, and can only be 5 elements long.
@@ -144,7 +144,7 @@ Other combinations are also possible, but this combination of indexes includes t
 Queries can also be made with the _predicate_ set to be transitive. These are handled in the `asami.common-index` namespace, but are dispatched from `resolve-triple` and `count-triple`.
 
 ## NodeAPI
-This is a protocol for describing basic nodes in a graph, and returns the labels of some special predicates. These are required for building and maintaining entities. That work is done in another project, called [Zuko](https://github.com/threatgrid/zuko).
+This is a protocol for describing basic nodes in a graph, and returns the labels of some special predicates. These are required for building and maintaining entities. That work is done in another project, called [Zuko](https://github.com/quoll/zuko).
 
 # `asami.multi-graph`
 This namespace is identical to the `asami.index` namespace, with the exception that it handles multiple identical edges. This is done by storing a count of the edges of that type. The indices therefore look like this:
@@ -174,7 +174,7 @@ The `subgraph-from-node` function starts at a node and walks out around the grap
 The `subgraphs` function finds all disconnected subgraphs in the graph, and returns them as a sequence. It does this by selecting a node, and then walking out the graph from there. Once it has built this subgraph, it continues through the index looking at subject nodes, until it finds one that is not in a subgraph, and creates the next subgraph from that node. When all the subject nodes have been identified as belonging to known subgraphs, then the list of subgraphs is returned.
 
 # `asami.internal`
-The [Zuko](https://github.com/threatgrid/zuko) project requires a couple of implementation-specific functions to be available during projection. This namespace defines that. It used to contain more code that has since been sent to Zuko, so it may now be small enough to merge into another namespace (most likely `asami.core`).
+The [Zuko](https://github.com/quoll/zuko) project requires a couple of implementation-specific functions to be available during projection. This namespace defines that. It used to contain more code that has since been sent to Zuko, so it may now be small enough to merge into another namespace (most likely `asami.core`).
 
 # `asami.datom`
 This namespace declares the `Datom` datatype. The primary purpose of this datatype is to report the pieces of data that have been given to the database. Unlike other databases, Datoms are not stored directly in Asami. Instead, they get rebuilt from the indices.

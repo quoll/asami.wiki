@@ -7,7 +7,7 @@ This paper introduces the Asami Durability Layer to address these issues. This d
 ## Triple Store
 Asami graphs are defined as a series of “triples”, or a statement with three elements. These are used to describe a _directed graph_, which can be visualized as a collection of nodes, which are connected by arrows.
 
-![Simple Graph of 3 nodes and 3 edges](/threatgrid/asami/wiki/images/whitepaper/nodes.png)
+![Simple Graph of 3 nodes and 3 edges](/quoll/asami/wiki/images/whitepaper/nodes.png)
 
 This simple graph can be stored as the set of triples:
 ```
@@ -56,7 +56,7 @@ In some cases, it may be necessary to have large individual items of data stored
 
 Once a datum has been stored and associated with an ID that can be used to retrieve it, it must also be stored in an indexing tree. Nodes in a tree all have an identical size, so rather than containing all of the datum, they will contain the assigned ID for the datum, which serves as a _pointer_ to the datum, along with a _header_. The header is simply a small amount of information from the data that will allow for fast traversal of the tree without needing to retrieve all of the data from the associated block. For instance, a string entry will contain the ID for the string (allowing the entire string to be retrieved), as well as the first few characters of the string, so that it can be quickly checked at a course level for alphabetical ordering.
 
-![Data Pool Structure](/threatgrid/asami/wiki/images/whitepaper/DataPool.png)
+![Data Pool Structure](/quoll/asami/wiki/images/whitepaper/DataPool.png)
 
 The diagram here shows a binary tree, which means that datum can be found by searching the tree, going left or right, according to comparison order. Once found, the pointer is the ID for that datum. Going the other way, an ID refers directly to the serialized form of the datum. The choice of binary tree will be justified later.
 
@@ -91,18 +91,18 @@ The number of triples can be stored in a single byte, since it cannot be larger 
 
 Once each node in the tree has been paired with a block, it forms each of the 3 instances of the triples indexes.
 
-![Triple Index Structure](/threatgrid/asami/wiki/images/whitepaper/TriplesIndex.png)
+![Triple Index Structure](/quoll/asami/wiki/images/whitepaper/TriplesIndex.png)
  
 ## Immutability
 In order to make the data scale better, particularly over cloud services, blocks that are created and persisted to storage, will not be modified again. This is achieved through the tree structures that organize the data, since all blocks are reachable through trees.
 
 When a node in a tree is modified, then instead of changing that node a copy is made instead. Because it is a copy, it will refer to the same children (if any) which remain unchanged. The parent of this node must also be copied but will be updated to refer to the new node, rather than the original, unmodified child node. This continues all the way to the root of the tree. The final state is to have 2 separate tree roots, which means 2 separate trees. The newer tree will have a single branch that has new nodes, and the rest of the tree will be shared with the original tree.
 
-![Copying Tree Branches](/threatgrid/asami/wiki/images/whitepaper/BranchCopy.png)
+![Copying Tree Branches](/quoll/asami/wiki/images/whitepaper/BranchCopy.png)
  
 Modifications rarely happen in isolation, and multiple changes will typically be grouped to form a _transaction_. Each transaction will create its own new root, as above, with the data in committed to the transaction being accessible in the new tree. After the first modification, additional changes in the same transaction do not need to create their own branch. Instead, they will copy the appropriate node from the tree, and start iterating through parent nodes creating copies for the new transaction. As soon as a node is found to already be in the new transaction, then the iterations of copying to the root can stop.
 
-![Adding to Copied Tree Branches](/threatgrid/asami/wiki/images/whitepaper/MoreBranchCopy.png)
+![Adding to Copied Tree Branches](/quoll/asami/wiki/images/whitepaper/MoreBranchCopy.png)
  
 In this way, the original tree remains completely untouched, and cannot be corrupted. Adopting the new root as the latest committed transaction is an atomic operation, which means that the entire transaction either succeeds, or else can be abandoned. This avoids any possibility of corrupting existing data.
 
@@ -113,7 +113,7 @@ When triples need to be inserted or removed, the block that they are stored in w
 
 A key difference here is that only the directly modified tree nodes will require new blocks to refer to. The remaining tree nodes in the branch can continue to point to the shared blocks from the committed tree.
 
-![Creating New Branches on Triple Indexes](/threatgrid/asami/wiki/images/whitepaper/BlockBranchCopy.png)
+![Creating New Branches on Triple Indexes](/quoll/asami/wiki/images/whitepaper/BlockBranchCopy.png)
 
 The diagram above shows the same tree from the previous section, with associated triple blocks. Note that only the modified nodes have new blocks which can be modified, while the other new nodes in the branch refer to the original, unmodified blocks.
 

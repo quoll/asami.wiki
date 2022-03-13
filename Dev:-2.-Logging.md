@@ -1,7 +1,7 @@
 Asami currently has limited logging. Feel free to contribute more!
 
 ## Enabling Logging
-Asami logging is done via the [logging module in Zuko](https://github.com/threatgrid/zuko#logging). By default, logging is disabled in Asami in order to avoid any overhead during normal runtime.
+Asami logging is done via the [logging module in Zuko](https://github.com/quoll/zuko#logging). By default, logging is disabled in Asami in order to avoid any overhead during normal runtime.
 
 To enable logging, either set the `logging.enabled` property for the Java runtime before startup, or ensure that it is set before loading the logging namespace. Assuming that Zuko and Asami are included in `deps.edn` then logging can be enabled for a Clojure REPL with:
 
