@@ -41,10 +41,10 @@ user=> (def conn (d/connect db-uri))
 user=> (d/transact conn
            [{:person/name "Betty"
              :person/address "53 Cobblestone Rd"}])
-asami.index TRACE: insert [:tg/node-13432 :person/name "Betty" 1]
-asami.index TRACE: insert [:tg/node-13432 :person/address "53 Cobblestone Rd" 1]
-asami.index TRACE: insert [:tg/node-13432 :db/ident :tg/node-13432 1]
-asami.index TRACE: insert [:tg/node-13432 :tg/entity true 1]
+asami.index TRACE: insert [:a/node-13432 :person/name "Betty" 1]
+asami.index TRACE: insert [:a/node-13432 :person/address "53 Cobblestone Rd" 1]
+asami.index TRACE: insert [:a/node-13432 :db/ident :a/node-13432 1]
+asami.index TRACE: insert [:a/node-13432 :a/entity true 1]
 #object[java.util.concurrent.CompletableFuture 0x3d45ea17 "java.util.concurrent.CompletableFuture@3d45ea17[Not completed]"]
 ```
 
@@ -69,10 +69,10 @@ cljs.user=> (def conn (d/connect db-uri))
 cljs.user=> (d/transact conn
            [{:person/name "Betty"
              :person/address "53 Cobblestone Rd"}])
-asami.index TRACE: insert [:tg/node-1 :person/name "Betty" 1]
-asami.index TRACE: insert [:tg/node-1 :person/address "53 Cobblestone Rd" 1]
-asami.index TRACE: insert [:tg/node-1 :db/ident :tg/node-1 1]
-asami.index TRACE: insert [:tg/node-1 :tg/entity true 1]
+asami.index TRACE: insert [:a/node-1 :person/name "Betty" 1]
+asami.index TRACE: insert [:a/node-1 :person/address "53 Cobblestone Rd" 1]
+asami.index TRACE: insert [:a/node-1 :db/ident :a/node-1 1]
+asami.index TRACE: insert [:a/node-1 :a/entity true 1]
 #object[cljs.core.Delay {:status :ready, :val {...}}]
 ```
 
