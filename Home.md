@@ -1,3 +1,8 @@
+# Asami
+Asami is a graph database written entirely in Clojure. It runs on either the Java Virtual Machine (JVM) or a JavaScript-based system, such as a web browser or Node.js. It has been designed to look a lot like Datomic, though there are some architectural differences that lead to necessary differences.
+
+Asami is designed to be embedded in an application and does not operate as a standalone database. As such, all interactions with Asami are via a Clojure API.
+
 # Getting Started
 If you are unfamiliar with graph databases and graph queries, start with the [Introduction](2.-Introduction).
 
