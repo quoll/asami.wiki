@@ -68,3 +68,17 @@ While Asami continued to operate in production, this phase was started in parall
   * Object Serialization/deserialization
   * Reimplementation of in-memory operations (e.g. path discovery) in more general terms
 * Expansion and testing of Connection API
+
+# Ongoing  (2022-)
+After leaving Cisco, I have continued to work on Asami, though with reduced capacity. The current requirements are:
+* RDF import and export
+* SPARQL querying
+* Query functionality
+  * Statement IDs
+  * Multi-graph selection
+* Performance improvements
+  * Hybrid memory/disk graphs
+  * Resolution annotations to indicate private/public identifiers, avoiding conversion to public when possible
+* Redis implementation of storage protocol
+
+The RDF/SPARQL work has been implemented as external libraries, which are being integrated.
